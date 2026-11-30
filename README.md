@@ -44,3 +44,8 @@ Accessibilità: obiettivo WCAG 2.2 AA. Analisi e decisioni di progetto nel repo 
 - `public/disponibilita/` – modulo per i produttori invitati: nome azienda, referente, email o telefono (obbligatori), sabato 15 e/o domenica 16 maggio 2027, nota facoltativa "perché non potrai esserci", domanda di verifica. `noindex`; si può precompilare l'azienda con `?azienda=Nome`.
 - Le risposte vanno al Worker (`POST /api/disponibilita`, stesso Durable Object delle idee) e si leggono nella pagina riservata `public/disponibilita-95f986c475/` (pulsante nell'area riservata), con riepilogo e CSV.
 - Quote 2027: 70 € per una giornata, 120 € per entrambe (anche nel gestionale, sezione Produttori › Giornate).
+
+## Gestionale › Programma
+
+- Programma della fiera per giornata (sabato 15 e domenica 16 maggio 2027), salvato nel foglio dati. Produttori previsti: circa 20 il sabato, circa 15 la domenica (`GIORNI` in `public/gestionale/index.html`).
+- Le voci di partenza stanno in `PROG_DEFAULT`: per aggiungerne di nuove a tutti, alza `PROG_SEED`. Vengono inserite una volta sola, quindi quelle cancellate a mano non ricompaiono.

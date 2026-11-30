@@ -565,7 +565,8 @@ function editPart(p){
 }
 
 /* ---------- PROGRAMMA ---------- */
-const GIORNI = [{id:"sab", label:"Sabato 15 maggio", short:"Sab 15"}, {id:"dom", label:"Domenica 16 maggio", short:"Dom 16"}];
+/* produttori previsti per giornata (stima, da aggiornare quando arrivano le disponibilità) */
+const GIORNI = [{id:"sab", label:"Sabato 15 maggio", short:"Sab 15", produttori:"circa 20"}, {id:"dom", label:"Domenica 16 maggio", short:"Dom 16", produttori:"circa 15"}];
 const TIPI = {Apertura:"#03cea4", Degustazione:"#fb4d3d", Incontro:"#345995", Laboratorio:"#8a5cc2", Musica:"#f2b43c", Logistica:"#8a93a6", Altro:"#5a6275"};
 const H0 = 10, H1 = 22, PX = 40;
 const PROG_DEFAULT = [
@@ -573,12 +574,22 @@ const PROG_DEFAULT = [
   {id:"p-dom-apertura", giorno:"dom", inizio:"11:00", fine:"19:00", titolo:"Apertura al pubblico", tipo:"Apertura", luogo:"Cortile del Michelerio", note:"Orario di chiusura da decidere: forse anticipato.", daConfermare:true},
   {id:"p-dom-onav-lis", giorno:"dom", inizio:"14:00", fine:"15:00", titolo:"Degustazione guidata ONAV con interprete LIS", tipo:"Degustazione", responsabile:"ONAV", note:"Dal programma del bando.", daConfermare:true},
   {id:"p-dom-onav-cieca", giorno:"dom", inizio:"15:30", fine:"16:30", titolo:"Degustazione alla cieca ONAV", tipo:"Degustazione", responsabile:"ONAV", note:"Dal programma del bando.", daConfermare:true},
-  {id:"p-dom-clima", giorno:"dom", inizio:"16:30", fine:"17:30", titolo:"Incontro: cambiamento climatico e vino", tipo:"Incontro", responsabile:"Scienza sotto i Campanili", note:"Impatto del cambiamento climatico sugli ecosistemi collinari e sulla produzione vinicola. Dal programma del bando.", daConfermare:true}
+  {id:"p-dom-clima", giorno:"dom", inizio:"16:30", fine:"17:30", titolo:"Incontro: cambiamento climatico e vino", tipo:"Incontro", responsabile:"Scienza sotto i Campanili", note:"Impatto del cambiamento climatico sugli ecosistemi collinari e sulla produzione vinicola. Dal programma del bando.", daConfermare:true},
+  {id:"p-sab-scratch", giorno:"sab", inizio:"17:00", fine:"18:00", titolo:"Laboratorio di musica con Scratch", tipo:"Laboratorio", note:"Inserito il 30/11/2026. Durata indicativa: da definire."}
 ];
+/* PROG_SEED: alzalo quando aggiungi voci a PROG_DEFAULT. Le voci nuove vengono aggiunte una volta sola
+   (un segnaposto nel foglio ricorda la versione), così quelle cancellate a mano non ricompaiono. */
+const PROG_SEED = 2, PROG_MARK = "_seed";
 let progSeedTried = false, progOld = false;
 async function seedProgramma(){
   if(progSeedTried) return; progSeedTried = true;
-  try { for(const d of PROG_DEFAULT){ const {id, ...data} = d; await apiPost({action:"set", col:"programma", id, data}); S.programma.push(d); } render(); }
+  const mark = S.programma.find(x => x.id===PROG_MARK);
+  if(mark && Number(mark.versione) >= PROG_SEED) return;
+  try {
+    for(const d of PROG_DEFAULT){ if(S.programma.some(x => x.id===d.id)) continue; const {id, ...data} = d; await apiPost({action:"set", col:"programma", id, data}); S.programma.push(d); }
+    await apiPost({action:"set", col:"programma", id:PROG_MARK, data:{giorno:"", titolo:"(non cancellare: versione del programma di partenza)", versione:PROG_SEED}});
+    render();
+  }
   catch(e){ if(e && /sezione/.test(e.message)) { progOld = true; render(); } }
 }
 const min = t => { const [h,m] = String(t||"0:0").split(":").map(Number); return h*60 + (m||0); };
@@ -605,13 +616,14 @@ function renderProgramma(){
     <div class="seg" role="group" aria-label="Giorno">${GIORNI.map(g=>`<button data-day="${g.id}" aria-pressed="${g.id===day}">${g.label}</button>`).join("")}</div>
     <div class="legend">${Object.entries(TIPI).filter(([k])=>k!=="Apertura"&&k!=="Altro").map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("")}</div>
   </div>
+  ${(g=>g&&g.produttori?`<p class="hint" style="margin:0 0 10px">Produttori previsti: <b>${esc(g.produttori)}</b></p>`:"")(GIORNI.find(g=>g.id===day))}
   <div class="tl" style="height:${(H1-H0)*PX}px">${grid}${band}${blocks}${nowLine}</div>`;
   el.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { ui.progDay = b.dataset.day; render(); });
   el.querySelectorAll(".slot").forEach(b => b.onclick = () => editProg(null, {giorno:day, inizio:String(b.dataset.h).padStart(2,"0")+":00", fine:String(+b.dataset.h+1).padStart(2,"0")+":00"}));
   el.querySelectorAll("[data-pg]").forEach(b => b.onclick = (e) => { e.stopPropagation(); editProg(S.programma.find(x=>x.id===b.dataset.pg)); });
   $("#addProg").onclick = () => editProg(null, {giorno:day});
   $("#copyProg").onclick = async () => {
-    const txt = GIORNI.map(g => g.label.toUpperCase() + "\n" + S.programma.filter(x=>x.giorno===g.id).sort((a,b)=>min(a.inizio)-min(b.inizio)).map(x => `${x.inizio}–${x.fine} ${x.titolo}${x.luogo?" ("+x.luogo+")":""}`).join("\n")).join("\n\n");
+    const txt = GIORNI.map(g => g.label.toUpperCase() + (g.produttori?" (produttori: "+g.produttori+")":"") + "\n" + S.programma.filter(x=>x.giorno===g.id).sort((a,b)=>min(a.inizio)-min(b.inizio)).map(x => `${x.inizio}–${x.fine} ${x.titolo}${x.luogo?" ("+x.luogo+")":""}`).join("\n")).join("\n\n");
     try { await navigator.clipboard.writeText(txt); toast("Programma copiato."); } catch(e){ toast("Il browser non mi lascia copiare."); }
   };
 }
@@ -761,7 +773,7 @@ async function refresh(){
     Object.keys(S).forEach(c => S[c] = (j.data && j.data[c]) || []);
     sheetUrl = j.sheetUrl || ""; ready = true; status(""); render();
     if(view==="calendario" && !EV.loaded) loadEventi();
-    if(!S.programma.length) seedProgramma();
+    seedProgramma();
   } catch(e){
     if(e && e.message==="chiave") status("Per entrare serve il link completo del gestionale (quello con la chiave). Chiedilo a Matteo.", true);
     else if(!ready) status("Non riesco a caricare i dati: controlla la connessione e ricarica la pagina.", true);
