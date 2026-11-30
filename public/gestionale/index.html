@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon-32.png" type="image/png">
@@ -82,7 +82,7 @@ tbody tr.click:hover td{background:color-mix(in srgb,var(--mint) 8%,transparent)
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{font:700 14px var(--body);background:var(--card);color:var(--ink);border:0;padding:8px 13px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-input,select,textarea{font:15px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input,select,textarea{font:16px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
 textarea{min-height:90px;resize:vertical}
 label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .search{max-width:320px}
@@ -142,6 +142,21 @@ label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bot
 .evb{display:flex;flex-direction:column;gap:2px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:90vw}
 .toast.show{display:block}
+/* menu in basso tipo app (da piri-ai-studio/componenti, base/tema.css .tabs): su telefono e tablet sostituisce le schede in alto */
+.tabs{display:none}
+@media (max-width:899px){
+  .top nav:not(.tabs){display:none}
+  .top .in{padding-bottom:16px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:2px;margin:0;overflow:visible;padding:6px max(2vw,6px) calc(env(safe-area-inset-bottom,0px) + 6px);background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  .tabs a{flex:1;min-width:0;max-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;padding:0 2px;border-radius:10px;color:var(--muted);opacity:1;font-size:10.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:420px){.tabs{gap:0;padding-left:2px;padding-right:2px}.tabs a{font-size:10px;letter-spacing:-.01em}}
+  .tabs a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabs a[aria-current="page"]{background:none;color:var(--blue)}
+  .tabs a[aria-current="page"] svg{stroke-width:2.3}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 @media (prefers-reduced-motion:no-preference){.card,.btn{transition:border-color .15s,background .15s}}
 </style>
 </head>
@@ -171,6 +186,14 @@ label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bot
   <section id="v-partner" hidden></section>
 </main>
 
+<nav class="tabs" aria-label="Menu">
+  <a href="#produttori" data-v="produttori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M9 3v5c0 2-3 3-3 7v5a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-5c0-4-3-5-3-7V3"/><path d="M6 14h12"/></svg><span>Produttori</span></a>
+  <a href="#programma" data-v="programma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Programma</span></a>
+  <a href="#calendario" data-v="calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendario</span></a>
+  <a href="#budget" data-v="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Budget</span></a>
+  <a href="#spese" data-v="spese"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Spese</span></a>
+  <a href="#partner" data-v="partner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg><span>Partner</span></a>
+</nav>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -457,23 +480,27 @@ function renderProduttori(){
   const groups = [["vino","piemonte","Vino · Piemonte"],["vino","fuori","Vino · fuori Piemonte"],["food","piemonte","Food · Piemonte"],["food","fuori","Food · fuori Piemonte"]];
   let html = "";
   groups.forEach(([t,a,label]) => { const g = list.filter(p=>p.tipo===t && p.area===a).sort((x,y)=>x.nome.localeCompare(y.nome)); if(g.length) html += `<div class="group"><h3>${label} <small>${g.length}</small></h3><div class="grid">${g.map(card).join("")}</div></div>`; });
-  el.innerHTML = `
+  if(!$("#pq")){
+    el.innerHTML = `<div id="prHead"></div><div class="bar"><div class="row" id="prSeg"></div><input class="search" id="pq" type="search" placeholder="Cerca nome, zona, vino…" aria-label="Cerca produttori" autocomplete="off"></div><div id="prRes"></div>`;
+    $("#pq").value = ui.prodQ;
+    $("#pq").oninput = e => { ui.prodQ = e.target.value; renderProduttori(); };
+  }
+  $("#prHead").innerHTML = `
   <div class="bar"><div><h2>Produttori</h2><p class="hint">Obiettivo: circa 15 di vino e 15 di cibo. Le schede raccolgono quello che serve per inviti, social e mappa della fiera.</p></div><button class="btn" id="addProd">+ Aggiungi produttore</button></div>
   <div class="tiles">
    <div class="tile"><div class="k">Vino</div><div class="v">${S.produttori.filter(p=>p.tipo==="vino").length}<small style="font-size:16px"> / 15</small></div></div>
    <div class="tile"><div class="k">Food</div><div class="v">${S.produttori.filter(p=>p.tipo==="food").length}<small style="font-size:16px"> / 15</small></div></div>
    <div class="tile accent"><div class="k">Confermati</div><div class="v">${conf}</div><div class="s">su ${S.produttori.length} in lista</div></div>
    <div class="tile"><div class="k">Quote incassate</div><div class="v">${eur(sum(pag,quotaDi))}</div><div class="s">${pag.length} su ${S.produttori.length} · ${QUOTA_1G} € un giorno, ${QUOTA_2G} € due</div></div>
-  </div>
-  <div class="bar"><div class="row">
+  </div>`;
+  $("#prSeg").innerHTML = `
    <div class="seg" role="group" aria-label="Tipo">${["tutti","vino","food"].map(t=>`<button data-t="${t}" aria-pressed="${ui.prodTipo===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
    <div class="seg" role="group" aria-label="Zona">${[["tutte","Tutte"],["piemonte","Piemonte"],["fuori","Fuori Piemonte"]].map(([a,l])=>`<button data-a="${a}" aria-pressed="${ui.prodArea===a}">${l}</button>`).join("")}</div>
-  </div><input class="search" id="pq" type="search" placeholder="Cerca nome, zona, vino…" value="${esc(ui.prodQ)}" aria-label="Cerca produttori"></div>
-  ${html || `<div class="empty">Nessun produttore con questi filtri.</div>`}`;
+`;
+  $("#prRes").innerHTML = html || `<div class="empty">Nessun produttore con questi filtri.</div>`;
   $("#addProd").onclick = () => editProd(null);
   el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { ui.prodTipo=b.dataset.t; render(); });
   el.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { ui.prodArea=b.dataset.a; render(); });
-  const pq=$("#pq"); pq.oninput = e => { ui.prodQ=e.target.value; render(); const n=$("#pq"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); };
   el.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => editProd(S.produttori.find(p=>p.id===b.dataset.pr)));
 }
 
@@ -529,12 +556,17 @@ function renderPartner(){
   };
   let html="";
   PCAT.forEach(c => { const g=list.filter(p=>(p.categoria||"Altri contatti")===c).sort(byOrd); if(g.length) html += `<div class="group"><h3>${c} <small>${g.length}</small></h3><div class="grid">${g.map(card).join("")}</div></div>`; });
-  el.innerHTML = `
+  /* la casella di ricerca non viene mai ridisegnata: su iPhone, se l'input viene sostituito, la tastiera si chiude */
+  if(!$("#paq")){
+    el.innerHTML = `
   <div class="bar"><div><h2>Partner e contatti</h2><p class="hint">Rubrica delle realtà coinvolte: ruolo, referente, protocollo e diario degli incontri.</p></div><button class="btn" id="addPart">+ Aggiungi contatto</button></div>
-  <div class="bar" style="margin-top:0"><input class="search" id="paq" type="search" placeholder="Cerca nome, ruolo, referente…" value="${esc(ui.partQ)}" aria-label="Cerca partner"></div>
-  ${html || `<div class="empty">Nessun contatto trovato.</div>`}`;
-  $("#addPart").onclick = () => editPart(null);
-  const paq=$("#paq"); paq.oninput = e => { ui.partQ=e.target.value; render(); const n=$("#paq"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); };
+  <div class="bar" style="margin-top:0"><input class="search" id="paq" type="search" placeholder="Cerca nome, ruolo, referente…" aria-label="Cerca partner" autocomplete="off"></div>
+  <div id="paRes"></div>`;
+    $("#paq").value = ui.partQ;
+    $("#paq").oninput = e => { ui.partQ = e.target.value; renderPartner(); };
+    $("#addPart").onclick = () => editPart(null);
+  }
+  $("#paRes").innerHTML = html || `<div class="empty">Nessun contatto trovato.</div>`;
   el.querySelectorAll("[data-pa]").forEach(b => b.onclick = () => editPart(S.partner.find(p=>p.id===b.dataset.pa)));
 }
 
