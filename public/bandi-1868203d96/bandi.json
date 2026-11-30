@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-11-29T06:27+00:00",
+ "aggiornato": "2026-11-30T06:35+00:00",
  "bandi": [
   {
    "id": "B-0003",
@@ -239,6 +239,22 @@
    "budget": "Montepremi 15.000 €: primo premio 5.000 €, fino a 4 menzioni da 2.500 €. Nessun cofinanziamento.",
    "spese": "Non applicabile (premio a progetti già avviati, in corso o in partenza).",
    "link": "https://www.rameplatform.com/wp-content/uploads/2026/10/Bando-Premio-Edufin-Index-Donne-che-contano.pdf",
+   "stato": "Aperto"
+  },
+  {
+   "id": "B-0020",
+   "inserito": "2026-11-30",
+   "titolo": "Culture Moves Europe – Call for Residency Hosts 2026-2027",
+   "ente": "Commissione europea (Europa Creativa) – Goethe-Institut",
+   "fonte": "Fondazione",
+   "categoria": "Sociale",
+   "scadenza": "2027-01-18",
+   "vinaccia": "Da verificare: possono candidarsi enti giuridici con sede in un paese di Europa Creativa, senza requisiti di fatturato, personale o anni di attività, quindi la forma di Vinaccia va bene. Serve però un'attività in uno dei settori ammessi (patrimonio culturale, musica, arti visive, arti performative, design, letteratura, architettura) e la capacità di ospitare da 1 a 5 artisti o professionisti della cultura di altri paesi per 21-90 giorni tra aprile 2027 e marzo 2028 (alloggio/spazi, accompagnamento). Domanda in inglese.",
+   "ammissibili": "Enti giuridici registrati e con sede in un paese di Europa Creativa, nuovi o consolidati, attivi nei settori culturali ammessi e in grado di accogliere residenti da altri paesi del programma.",
+   "destinatari": "Artisti e professionisti della cultura di altri paesi di Europa Creativa ospitati in residenza (1-5 per ente), con obiettivi tra apprendere, creare, esplorare, connettere, trasformare; ricadute sulla comunità locale.",
+   "budget": "Indennità fisse, nessun cofinanziamento indicato: 50 €/giorno per residente all'ente ospitante, 30 €/giorno al residente, viaggio 400-800 €, supplementi per mobilità verde, famiglia, visto e accessibilità (375-1.200 €). Dotazione totale: vedi bando.",
+   "spese": "Non c'è un elenco di spese: le indennità forfettarie coprono ospitalità, soggiorno e viaggio dei residenti. Vedi bando.",
+   "link": "https://culture.ec.europa.eu/culture-moves-europe/call-for-residency-hosts",
    "stato": "Aperto"
   }
  ]
