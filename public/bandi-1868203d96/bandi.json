@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-01T06:26+00:00",
+ "aggiornato": "2026-12-02T06:48+00:00",
  "bandi": [
   {
    "id": "B-0003",
@@ -239,6 +239,22 @@
    "budget": "Dotazione nazionale 24,33 milioni € per la prima scadenza (standard e accreditati). Contributi a costi unitari secondo la Guida al programma 2027; nessun cofinanziamento fisso indicato.",
    "spese": "Vedi bando (Guida al programma Erasmus+ 2027, parte B: viaggio, supporto organizzativo, supporto individuale, inclusione, visite preparatorie).",
    "link": "https://www.erasmusplus.it/news/programma/call-2027/",
+   "stato": "Aperto"
+  },
+  {
+   "id": "B-0022",
+   "inserito": "2026-12-02",
+   "titolo": "Territori di Mutualità – educazione finanziaria, assicurativa e previdenziale (1ª edizione)",
+   "ente": "ITASolidale ETS",
+   "fonte": "Fondazione",
+   "categoria": "Sociale",
+   "scadenza": "2027-02-28",
+   "vinaccia": "Da verificare: possono partecipare gli ETS iscritti al RUNTS di tutta Italia, quindi la forma di Vinaccia va bene. Il tema però è l'educazione finanziaria, assicurativa e previdenziale (studenti, gestione delle risorse familiari, autonomia economica delle donne, persone con background migratorio), che oggi non è tra le attività di Vinaccia: servirebbe un progetto nuovo, magari con un partner esperto. Il contributo copre al massimo il 70%, quindi serve un 30% da altre fonti. Controllare nel regolamento eventuali requisiti su anni di attività o bilanci.",
+   "ammissibili": "Enti del Terzo Settore iscritti al RUNTS operanti in Italia e Centri di Servizio per il Volontariato (CSV). Progetti da realizzare in Italia.",
+   "destinatari": "Beneficiari individuati che incontrano ostacoli nell'accesso a informazioni e servizi finanziari: studenti, famiglie, donne, persone con background migratorio. Servono risultati concreti e misurabili.",
+   "budget": "Dotazione 32.000 € per massimo 4 progetti. Contributo fino a 8.000 € e non oltre il 70% del costo del progetto. Progetto da avviare entro 6 mesi e concludere entro 12. Possibile campagna di crowdfunding su Produzioni dal Basso.",
+   "spese": "Vedi bando (regolamento).",
+   "link": "https://itasolidale.eu/wp-content/uploads/2026/11/BandoTerritori-di-Mutualita-ITASolidale.pdf",
    "stato": "Aperto"
   }
  ]
