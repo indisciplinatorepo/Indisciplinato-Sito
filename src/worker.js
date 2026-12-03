@@ -198,7 +198,7 @@ export class Idee {
       if (!b || typeof b.nome !== "string" || !/^#[0-9a-f]{6}$/i.test(b.c || "")) return errore("Mappa non valida.");
       if (!num(b.x, -20, 60) || !num(b.y, -20, 60) || !num(b.w, 0.1, 40) || !num(b.d, 0.1, 40) || !num(b.h, 0.05, 5)) return errore("Mappa non valida: misure fuori dal cortile.");
       const r = v => Math.round(+v * 100) / 100;
-      blocchi.push({ nome: pulisci(b.nome, 40) || "Senza nome", c: b.c.toLowerCase(), x: r(b.x), y: r(b.y), w: r(b.w), d: r(b.d), h: r(b.h) });
+      blocchi.push({ nome: pulisci(b.nome, 40) || "Senza nome", c: b.c.toLowerCase(), x: r(b.x), y: r(b.y), w: r(b.w), d: r(b.d), h: r(b.h), ...(b.tav === "vino" || b.tav === "cibo" ? { tav: b.tav } : {}) });
     }
     const ip = await this.hmac("ip|" + (request.headers.get("CF-Connecting-IP") || ""));
     const dieciMin = new Date(Date.now() - 10 * 60 * 1000).toISOString();

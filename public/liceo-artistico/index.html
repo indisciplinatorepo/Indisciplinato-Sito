@@ -97,6 +97,17 @@ canvas#c.edit { cursor: crosshair; }
 .proposta .azioni { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; padding-top: .4rem; }
 .proposta .azioni .btn { font-size: .85rem; min-height: 40px; padding: .35rem .8rem; }
 
+.prod { border-top: 1px solid var(--line); padding: 1rem; display: grid; gap: .6rem; }
+.prod h3 { font-size: 1.3rem; }
+.prod-righe { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; align-items: center; }
+.prod-riga { display: flex; gap: .55rem; align-items: center; }
+.prod-riga .sw { width: 22px; height: 22px; border-radius: 6px; }
+.prod-riga output { font-family: var(--display); font-weight: 800; font-size: 1.4rem; min-width: 2ch; text-align: center; }
+.prod-riga input { width: 4.5rem; font: inherit; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); min-height: 40px; }
+.prod-tot { font-weight: 700; padding: .5rem .8rem; border-radius: 10px; background: color-mix(in srgb, var(--mint) 18%, transparent); }
+.prod-tot.ko { background: color-mix(in srgb, var(--tomato) 16%, transparent); }
+.prod .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+
 /* legenda */
 .below { display: grid; gap: 1.5rem; grid-template-columns: 1fr; padding: 1.6rem 0 1rem; }
 @media (min-width: 900px) { .below { grid-template-columns: 1.1fr .9fr; } }
@@ -181,6 +192,23 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
       <span class="hint" id="hint">Trascina per ruotare · rotella o due dita per lo zoom · frecce da tastiera</span>
     </div>
 
+    <div class="prod" id="prod" aria-label="Produttori">
+      <h3>Produttori</h3>
+      <p class="status">I tavoli da 3 m vanno ai posti già fissati: vignaioli nell'aiuola nord-est, agricoltori nell'aiuola sud-est. Si parte da zero.</p>
+      <div class="prod-righe">
+        <div class="prod-riga"><span class="sw" style="background:#80b252" aria-hidden="true"></span><b>Vignaioli</b>
+          <button class="btn piccolo" data-tav="vino" data-d="-1" aria-label="Togli un tavolo dei vignaioli">−</button><output id="n-vino">0</output><button class="btn piccolo" data-tav="vino" data-d="1" aria-label="Aggiungi un tavolo dei vignaioli">+</button></div>
+        <div class="prod-riga"><span class="sw" style="background:#cdc840" aria-hidden="true"></span><b>Agricoltori</b>
+          <button class="btn piccolo" data-tav="cibo" data-d="-1" aria-label="Togli un tavolo degli agricoltori">−</button><output id="n-cibo">0</output><button class="btn piccolo" data-tav="cibo" data-d="1" aria-label="Aggiungi un tavolo degli agricoltori">+</button></div>
+        <label class="prod-riga">Produttori per tavolo <input type="number" id="ppt" min="1" max="6" step="1" value="3"></label>
+      </div>
+      <p class="prod-tot" id="prod-tot" aria-live="polite"></p>
+      <div class="row">
+        <button class="btn primary" id="b-salva">Salva</button>
+        <button class="btn" id="b-csv">Scarica foglio (.csv)</button>
+      </div>
+      <p class="status" id="salva-st" role="status" aria-live="polite"></p>
+    </div>
     <p class="banner" id="banner" hidden></p>
     <div class="editor" id="editor" aria-label="Pannello di modifica">
       <fieldset>
@@ -330,7 +358,7 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
 
 const API = "/api"; // servizio idee del sito (src/worker.js)
 
-const STORE = "mappa-michelerio-v2"; // v2: coordinate in metri sulla planimetria CAD
+const STORE = "mappa-michelerio-v3"; // v3: produttori ai tavoli nelle aiuole est (v2: coordinate in metri sulla planimetria CAD)
 const CENTRO = { x: 18.7, y: 20.6 };
 // Base: planimetria CAD (Tav. 2 pavimentazione) resa in immagine, in metri.
 // Origine = filo interno dei muri ovest e nord del cortile; x verso est, y verso sud.
@@ -350,11 +378,6 @@ const PALETTE = [
 ];
 
 const ORIGINALE = [ // x, y = centro; w = lunghezza est-ovest; d = profondità nord-sud; h = altezza (metri)
-  { nome: "Vignaioli", c: "#80b252", x: 14.9, y: 1.9, w: 28, d: 2, h: 0.9 },
-  { nome: "Vignaioli", c: "#80b252", x: 1.9, y: 11, w: 2, d: 16.2, h: 0.9 },
-  { nome: "Agricoltori", c: "#cdc840", x: 35.6, y: 12, w: 2, d: 15.7, h: 0.9 },
-  { nome: "Agricoltori", c: "#cdc840", x: 35.6, y: 34.9, w: 2, d: 11.2, h: 0.9 },
-  { nome: "Agricoltori", c: "#cdc840", x: 1.9, y: 34.2, w: 2, d: 8.1, h: 0.9 },
   { nome: "Food", c: "#4e5496", x: 1.6, y: 25.7, w: 2.7, d: 7.2, h: 0.9 },
   { nome: "Cestini riciclo", c: "#cea0d2", x: 16.95, y: 20.6, w: 4.8, d: 4.8, h: 0.6 },
   { nome: "Sala conferenze / degustazione", c: "#58baac", x: 39.4, y: 25.8, w: 3.5, d: 7, h: 1.7 },
@@ -432,6 +455,7 @@ function salvaLocale() {
   const st = document.getElementById("e-salvata");
   if (st) st.textContent = "Salvata su questo computer alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ".";
   if (typeof aggiornaEditor === "function") aggiornaEditor();
+  if (typeof aggiornaProd === "function") aggiornaProd();
 }
 function memo() { undo.push(JSON.stringify(blocchi)); if (undo.length > 60) undo.shift(); }
 
@@ -952,6 +976,51 @@ $("e-file").onchange = async e => {
 };
 function valida(a) { return Array.isArray(a) && a.every(b => b && typeof b.nome === "string" && /^#[0-9a-f]{6}$/i.test(b.c) && [b.x, b.y, b.w, b.d, b.h].every(Number.isFinite)); }
 
+/* ---------- produttori: tavoli da 3 m ai posti fissi delle aiuole est ----------
+   Stessi posti della pianta "Dove mettere la giostra": vino = aiuola nord-est, cibo = aiuola sud-est. */
+const TAV = { vino: { nome: "Vignaioli", c: "#80b252", centro: [25.5, 12] }, cibo: { nome: "Agricoltori", c: "#cdc840", centro: [25.5, 29.2] } };
+const POSTI = {
+  vino: [[22.5, 5.74, 0], [25.5, 5.74, 0], [28.5, 5.74, 0], [31.72, 8.0, 90], [31.72, 11.0, 90], [31.72, 14.0, 90], [31.72, 17.0, 90], [20.3, 14.5, 90], [23.1, 17.2, 0]],
+  cibo: [[22.5, 35.38, 0], [25.5, 35.38, 0], [28.5, 35.38, 0], [31.72, 24.04, 90], [31.72, 27.04, 90], [31.72, 30.04, 90], [31.72, 33.04, 90], [20.3, 26.6, 90], [23.1, 23.94, 0]] };
+const OBIETTIVO = 30;
+function tavolo(z, x, y, r) { const t = TAV[z]; return { nome: t.nome, c: t.c, x, y, w: r ? 0.8 : 3, d: r ? 3 : 0.8, h: 0.9, tav: z }; }
+function aggiungiTavolo(z) {
+  const usati = blocchi.filter(b => b.tav === z);
+  const libero = POSTI[z].find(([x, y]) => !usati.some(b => Math.abs(b.x - x) < 0.3 && Math.abs(b.y - y) < 0.3));
+  memo();
+  blocchi.push(libero ? tavolo(z, ...libero) : tavolo(z, ...TAV[z].centro, 0));
+  salvaLocale(); disegna();
+}
+function togliTavolo(z) {
+  for (let i = blocchi.length - 1; i >= 0; i--) if (blocchi[i].tav === z) { memo(); blocchi.splice(i, 1); if (sel >= blocchi.length) sel = -1; salvaLocale(); disegna(); return; }
+}
+function ppt() { const v = parseInt($("ppt").value, 10); return v > 0 ? v : 3; }
+function aggiornaProd() {
+  if (!$("prod-tot")) return;
+  const nV = blocchi.filter(b => b.tav === "vino").length, nC = blocchi.filter(b => b.tav === "cibo").length, tot = (nV + nC) * ppt();
+  $("n-vino").textContent = nV; $("n-cibo").textContent = nC;
+  const el = $("prod-tot"); el.classList.toggle("ko", tot < OBIETTIVO);
+  el.textContent = `${nV + nC} tavoli · ${tot} posti produttore · ` + (tot >= OBIETTIVO ? `obiettivo di circa ${OBIETTIVO} coperto` + (tot > OBIETTIVO ? ` (avanzano ${tot - OBIETTIVO} posti)` : "") : `mancano ${OBIETTIVO - tot} posti per arrivare a circa ${OBIETTIVO}`);
+}
+$("prod").addEventListener("click", e => { const b = e.target.closest("[data-tav]"); if (!b) return; b.dataset.d === "1" ? aggiungiTavolo(b.dataset.tav) : togliTavolo(b.dataset.tav); });
+$("ppt").oninput = () => { try { localStorage.setItem(STORE + "-ppt", String(ppt())); } catch (e) {} aggiornaProd(); };
+try { const v = localStorage.getItem(STORE + "-ppt"); if (v) $("ppt").value = v; } catch (e) {}
+$("b-salva").onclick = () => {
+  let ok = true; try { localStorage.setItem(STORE, JSON.stringify(blocchi)); localStorage.setItem(STORE + "-t", String(Date.now())); } catch (e) { ok = false; }
+  $("salva-st").textContent = ok ? "Salvata su questo computer alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ". Per condividerla con tutti usa “Carica nelle proposte” in Modifica." : "Questo browser non permette di salvare: scarica il foglio o il file.";
+};
+$("b-csv").onclick = () => {
+  const q = v => { const t = String(v ?? ""); return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const n = v => (Math.round(v * 100) / 100).toString().replace(".", ",");
+  const righe = [["Elemento", "Tipo", "X centro da ovest (m)", "Y centro da nord (m)", "Lunghezza est-ovest (m)", "Profondità nord-sud (m)", "Altezza (m)", "Colore"]];
+  const conta = {};
+  blocchi.forEach(b => { const k = b.tav || b.nome; conta[k] = (conta[k] || 0) + 1;
+    righe.push([b.tav ? `${b.nome} – tavolo ${conta[k]}` : b.nome, b.tav ? "Tavolo produttori 3 m" : "Area", n(b.x), n(b.y), n(b.w), n(b.d), n(b.h), b.c]); });
+  const nT = blocchi.filter(b => b.tav).length;
+  righe.push([], ["Tavoli produttori", nT], ["Produttori per tavolo", ppt()], ["Posti produttore", nT * ppt()]);
+  scarica("\ufeff" + righe.map(r => r.map(q).join(";")).join("\r\n"), "text/csv;charset=utf-8", nomeFile("csv"));
+};
+
 /* ---------- DXF (AutoCAD R12, ASCII): metri, origine = angolo nord-ovest del cortile, Y verso nord ----------
    Ogni tipo di blocco ha il suo layer; i rettangoli hanno lo spessore (39) = altezza, quindi in 3D sono già estrusi. */
 const ACI = { "#80b252": 3, "#cdc840": 2, "#4e5496": 5, "#cea0d2": 6, "#58baac": 4, "#ed6658": 1, "#ecb45c": 30, "#68b6e4": 140, "#9a8f80": 8 };
@@ -1093,6 +1162,7 @@ nuovaDomanda();
 caricaIdee();
 domandaProp();
 caricaProposte();
+aggiornaProd();
 </script>
 </body>
 </html>
