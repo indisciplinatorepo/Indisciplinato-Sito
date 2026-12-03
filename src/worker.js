@@ -8,6 +8,10 @@
  * /api/idee               POST -> { ok } | { ok:false, errore } nuova idea (captcha + controlli)
  * /api/idee/nascondi      POST { id, chiave }                   moderazione (serve il secret ADMIN_KEY)
  * /api/idee/mostra        POST { id, chiave }
+ * /api/proposte           GET  -> { proposte: [...] }           disposizioni della mappa inviate dalla pagina Michelerio
+ * /api/proposte           POST -> { ok, id } | { ok:false, errore } nuova disposizione (captcha + controlli)
+ * /api/proposte/nascondi  POST { id, chiave }                   moderazione (serve il secret ADMIN_KEY)
+ * /api/proposte/mostra    POST { id, chiave }
  * /api/disponibilita      POST -> { ok } | { ok:false, errore } disponibilità dei produttori per sabato/domenica 2027
  * /api/disponibilita/elenco?t=TOKEN  GET -> { risposte: [...] } per la pagina riservata /disponibilita-95f986c475/
  *
@@ -53,6 +57,9 @@ export class Idee {
       id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, azienda TEXT NOT NULL, referente TEXT NOT NULL DEFAULT '',
       contatto TEXT NOT NULL DEFAULT '', sabato INTEGER NOT NULL DEFAULT 0, domenica INTEGER NOT NULL DEFAULT 0,
       motivo TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '')`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS proposte (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, nome TEXT NOT NULL DEFAULT '', titolo TEXT NOT NULL DEFAULT '',
+      nota TEXT NOT NULL DEFAULT '', blocchi TEXT NOT NULL, visibile INTEGER NOT NULL DEFAULT 1, ip TEXT NOT NULL DEFAULT '')`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS conf (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
     if (!this.conf("semi-1")) {
       for (const i of IDEE_INIZIALI) this.sql.exec("INSERT INTO idee (data, nome, idea) VALUES (?, ?, ?)", i.data, i.nome, i.idea);
@@ -81,14 +88,18 @@ export class Idee {
     try {
       if (request.method === "GET" && p === "/api/captcha") return this.captcha();
       if (request.method === "GET" && p === "/api/idee") return this.elenco();
+      if (request.method === "GET" && p === "/api/proposte") return this.elencoProposte();
       if (request.method === "GET" && p === "/api/disponibilita/elenco") return this.elencoDisponibilita(url);
       if (request.method === "POST") {
         const testo = await request.text();
-        if (testo.length > 10000) return errore("Richiesta troppo grande.", 413);
+        if (testo.length > 60000) return errore("Richiesta troppo grande.", 413);
         let dati;
         try { dati = JSON.parse(testo); } catch { return errore("Richiesta non valida.", 400); }
         if (p === "/api/idee") return this.nuova(dati, request);
         if (p === "/api/disponibilita") return this.nuovaDisponibilita(dati, request);
+        if (p === "/api/proposte") return this.nuovaProposta(dati, request);
+        if (p === "/api/proposte/nascondi") return this.visibilita(dati, 0, "proposte");
+        if (p === "/api/proposte/mostra") return this.visibilita(dati, 1, "proposte");
         if (p === "/api/idee/nascondi") return this.visibilita(dati, 0);
         if (p === "/api/idee/mostra") return this.visibilita(dati, 1);
       }
@@ -167,10 +178,41 @@ export class Idee {
     return json({ ok: true });
   }
 
-  visibilita(d, v) {
+  elencoProposte() {
+    const righe = this.sql.exec("SELECT id, data, nome, titolo, nota, blocchi FROM proposte WHERE visibile = 1 ORDER BY id DESC LIMIT 200").toArray();
+    const proposte = righe.map(r => { let blocchi = []; try { blocchi = JSON.parse(r.blocchi); } catch {} return { ...r, blocchi }; });
+    return json({ ok: true, proposte });
+  }
+
+  async nuovaProposta(d, request) {
+    const no = await this.verifica(d);
+    if (no) return errore(no);
+    const nome = pulisci(d.nome, 60), titolo = pulisci(d.titolo, 80), nota = pulisci(d.nota, 600);
+    if (nome.length < 2) return errore("Scrivi il tuo nome (o quello del gruppo).");
+    const arr = Array.isArray(d.blocchi) ? d.blocchi : null;
+    if (!arr || !arr.length) return errore("La mappa è vuota: aggiungi almeno un blocco.");
+    if (arr.length > 120) return errore("Troppi blocchi (massimo 120).");
+    const num = (v, a, b) => Number.isFinite(+v) && +v >= a && +v <= b;
+    const blocchi = [];
+    for (const b of arr) {
+      if (!b || typeof b.nome !== "string" || !/^#[0-9a-f]{6}$/i.test(b.c || "")) return errore("Mappa non valida.");
+      if (!num(b.x, -20, 60) || !num(b.y, -20, 60) || !num(b.w, 0.1, 40) || !num(b.d, 0.1, 40) || !num(b.h, 0.05, 5)) return errore("Mappa non valida: misure fuori dal cortile.");
+      const r = v => Math.round(+v * 100) / 100;
+      blocchi.push({ nome: pulisci(b.nome, 40) || "Senza nome", c: b.c.toLowerCase(), x: r(b.x), y: r(b.y), w: r(b.w), d: r(b.d), h: r(b.h) });
+    }
+    const ip = await this.hmac("ip|" + (request.headers.get("CF-Connecting-IP") || ""));
+    const dieciMin = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM proposte WHERE ip = ? AND data > ?", ip, dieciMin).toArray()[0].n >= 40) return errore("Troppe proposte in poco tempo da questa rete: riprova tra qualche minuto.");
+    this.sql.exec("INSERT INTO proposte (data, nome, titolo, nota, blocchi, ip) VALUES (?, ?, ?, ?, ?, ?)",
+      new Date().toISOString(), nome, titolo, nota, JSON.stringify(blocchi), ip);
+    const id = this.sql.exec("SELECT last_insert_rowid() AS id").toArray()[0].id;
+    return json({ ok: true, id });
+  }
+
+  visibilita(d, v, tabella = "idee") {
     const k = this.env.ADMIN_KEY;
     if (!k || d.chiave !== k) return errore("Non autorizzato.", 403);
-    this.sql.exec("UPDATE idee SET visibile = ? WHERE id = ?", v, Number(d.id));
+    this.sql.exec(`UPDATE ${tabella === "proposte" ? "proposte" : "idee"} SET visibile = ? WHERE id = ?`, v, Number(d.id));
     return json({ ok: true });
   }
 }

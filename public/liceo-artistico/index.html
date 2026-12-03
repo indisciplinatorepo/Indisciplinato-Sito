@@ -78,6 +78,25 @@ canvas#c.edit { cursor: crosshair; }
 .swatches button { width: 32px; height: 32px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
 .swatches button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--card) inset; }
 
+
+.misure { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .7rem; }
+.misure label { margin-top: .35rem; }
+.editor input[type=number], .editor textarea { width: 100%; font: inherit; font-size: .95rem; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); min-height: 40px; }
+.editor textarea { resize: vertical; }
+.editor .opz { font-weight: 400; color: var(--muted); }
+.form-mini .cap-riga input { max-width: 7rem; }
+.banner { margin: 0; padding: .7rem 1rem; border-top: 1px solid var(--line); background: #fff6d6; color: #1b2233; font-weight: 700; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.banner[hidden] { display: none; }
+.proposte { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.proposta { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.proposta svg { display: block; width: 100%; height: auto; background: #f1efe8; border-bottom: 1px solid var(--line); }
+.proposta .corpo { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.proposta h3 { font-size: 1.15rem; }
+.proposta .nota { white-space: pre-line; overflow-wrap: anywhere; font-size: .95rem; }
+.proposta .chi { font-size: .88rem; color: var(--muted); }
+.proposta .azioni { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; padding-top: .4rem; }
+.proposta .azioni .btn { font-size: .85rem; min-height: 40px; padding: .35rem .8rem; }
+
 /* legenda */
 .below { display: grid; gap: 1.5rem; grid-template-columns: 1fr; padding: 1.6rem 0 1rem; }
 @media (min-width: 900px) { .below { grid-template-columns: 1.1fr .9fr; } }
@@ -144,7 +163,7 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
   <section class="hero" aria-labelledby="titolo">
     <h1 id="titolo">Michelerio</h1>
     <p class="braille-line" aria-hidden="true" id="titolo-braille"></p>
-    <p>Il cortile di Palazzo del Michelerio come sarà il 15 e 16 maggio 2027. È la base da cui partire per progettare insieme la mappa tattile della fiera: girala e guardala dall'alto.</p>
+    <p>Il cortile di Palazzo del Michelerio come sarà il 15 e 16 maggio 2027. È la base da cui partire per progettare insieme la mappa tattile della fiera: girala, guardala dall'alto e, con <strong>Modifica</strong>, disegna la tua disposizione: sposta, ridimensiona e aggiungi i blocchi, scaricala per il CAD e caricala tra le proposte.</p>
   </section>
 
   <section class="mappa" id="mappa" aria-labelledby="mappa-t">
@@ -158,9 +177,82 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
       <button class="btn" id="b-alto" aria-pressed="false">Vista dall'alto</button>
       <button class="btn" id="b-braille" aria-pressed="true">Braille</button>
       <button class="btn" id="b-etichette" aria-pressed="true">Etichette</button>
+      <button class="btn primary" id="b-modifica" aria-pressed="false">Modifica</button>
       <span class="hint" id="hint">Trascina per ruotare · rotella o due dita per lo zoom · frecce da tastiera</span>
     </div>
 
+    <p class="banner" id="banner" hidden></p>
+    <div class="editor" id="editor" aria-label="Pannello di modifica">
+      <fieldset>
+        <legend>Blocco selezionato</legend>
+        <label for="e-sel">Scegli un blocco (oppure toccalo sulla mappa)</label>
+        <select id="e-sel"></select>
+        <label for="e-nome">Nome</label>
+        <input type="text" id="e-nome" maxlength="40" autocomplete="off">
+        <label>Tipo e colore</label>
+        <div class="swatches" id="e-col" role="group" aria-label="Tipo e colore del blocco"></div>
+        <div class="row">
+          <button class="btn" id="e-rot">Ruota 90°</button>
+          <button class="btn" id="e-dup">Duplica</button>
+          <button class="btn warn" id="e-del">Elimina</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Misure (metri)</legend>
+        <div class="misure">
+          <label>X <input type="number" id="n-x" step="0.05"></label>
+          <label>Y <input type="number" id="n-y" step="0.05"></label>
+          <label>Lungh. <input type="number" id="n-w" step="0.05" min="0.3" max="30"></label>
+          <label>Prof. <input type="number" id="n-d" step="0.05" min="0.3" max="20"></label>
+          <label>Altezza <input type="number" id="n-h" step="0.05" min="0.1" max="3"></label>
+        </div>
+        <p class="status" style="margin-top:.6rem">X e Y = centro del blocco, misurati dall'angolo nord-ovest del cortile (X verso est, Y verso sud). Con il blocco selezionato: frecce per spostarlo di 25 cm (Maiusc = 5 cm).</p>
+        <label style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem"><input type="checkbox" id="e-grid" checked> Griglia da 1 m e aggancio ogni 25 cm</label>
+      </fieldset>
+      <fieldset>
+        <legend>La tua mappa</legend>
+        <div class="row" style="margin-top:.2rem">
+          <button class="btn primary" id="e-add">+ Aggiungi blocco</button>
+          <button class="btn" id="e-undo">Annulla</button>
+        </div>
+        <p class="status" id="e-salvata">Salvata in automatico su questo computer.</p>
+        <div class="row">
+          <button class="btn" id="e-dxf">Scarica per CAD (.dxf)</button>
+          <button class="btn" id="e-export">Salva file</button>
+          <button class="btn" id="e-import">Apri file</button>
+          <input type="file" id="e-file" accept="application/json,.json" hidden>
+        </div>
+        <div class="row">
+          <button class="btn warn" id="e-svuota">Cortile vuoto</button>
+          <button class="btn warn" id="e-reset">Ripristina originale</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Carica nelle proposte</legend>
+        <form id="f-prop" class="form-mini" novalidate>
+          <label for="p-nome">Nome o gruppo</label>
+          <input type="text" id="p-nome" maxlength="60" autocomplete="name" required>
+          <label for="p-titolo">Titolo della proposta <span class="opz">(facoltativo)</span></label>
+          <input type="text" id="p-titolo" maxlength="80" autocomplete="off">
+          <label for="p-nota">Due righe sull'idea <span class="opz">(facoltativo)</span></label>
+          <textarea id="p-nota" maxlength="600" rows="3"></textarea>
+          <div class="trappola" aria-hidden="true"><label for="p-sito">Lascia vuoto</label><input type="text" id="p-sito" tabindex="-1" autocomplete="off"></div>
+          <label for="p-cap">Verifica: <span id="p-cap-domanda">…</span></label>
+          <div class="cap-riga">
+            <input type="text" id="p-cap" inputmode="numeric" autocomplete="off" required>
+            <button type="button" class="btn piccolo" id="p-cap-nuova">Altra</button>
+          </div>
+          <div class="row"><button type="submit" class="btn primary" id="p-invia">Carica nelle proposte</button></div>
+          <p class="status" id="p-stato" role="status" aria-live="polite"></p>
+        </form>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="blocco" id="proposte" aria-labelledby="prop-t">
+    <h2 id="prop-t">Proposte</h2>
+    <p class="intro">Le disposizioni del cortile disegnate da ognuno. Aprile sulla mappa per guardarle in 3D o ripartire da lì, scaricale per il CAD.</p>
+    <div class="proposte" id="lista-proposte" aria-live="polite"></div>
   </section>
 
   <section class="blocco" id="idee" aria-labelledby="idee-t">
@@ -324,7 +416,7 @@ function svgBraille(testo, p) {
 }
 
 /* ---------- stato ---------- */
-let blocchi = clona(ORIGINALE);
+let blocchi = carica() || clona(ORIGINALE);
 let undo = [];
 let sel = -1;
 const vista = { yaw: rad(28), pitch: rad(36), zoom: 1, panX: 0, panY: 0 };
@@ -335,7 +427,12 @@ let opz = { braille: true, etichette: true, modifica: false, ruota: false, grigl
 function rad(g) { return g * Math.PI / 180; }
 function clona(a) { return JSON.parse(JSON.stringify(a)); }
 function carica() { try { const j = JSON.parse(localStorage.getItem(STORE)); return Array.isArray(j) && j.length ? j : null; } catch (e) { return null; } }
-function salvaLocale() {} // modifica disattivata
+function salvaLocale() {
+  try { localStorage.setItem(STORE, JSON.stringify(blocchi)); localStorage.setItem(STORE + "-t", String(Date.now())); } catch (e) {}
+  const st = document.getElementById("e-salvata");
+  if (st) st.textContent = "Salvata su questo computer alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ".";
+  if (typeof aggiornaEditor === "function") aggiornaEditor();
+}
 function memo() { undo.push(JSON.stringify(blocchi)); if (undo.length > 60) undo.shift(); }
 
 /* ---------- canvas & proiezione ---------- */
@@ -571,6 +668,7 @@ function disegna() {
   bussola();
   if (opz.cad) scala();
   if (opz.etichette && !opz.cad) etichette(mobili);
+  if (opz.modifica && sel >= 0 && blocchi[sel] && !opz.cad) quota(blocchi[sel]);
 }
 // la planimetria è un piano: in proiezione ortogonale basta una trasformazione affine
 function pianta() {
@@ -593,6 +691,14 @@ function scala() { // barra di scala in metri
   ctx.fillRect(x, y, L / 2, 6); ctx.strokeStyle = "#1b2233"; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, L, 6);
   ctx.font = `700 13px "Atkinson Hyperlegible", Verdana, sans-serif`; ctx.textBaseline = "bottom";
   ctx.fillText("0", x - 3, y - 2); ctx.textAlign = "right"; ctx.fillText(m + " m", x + L + 4, y - 2); ctx.textAlign = "left";
+}
+function quota(b) { // misure del blocco selezionato, come una quota CAD
+  const [X, Y] = P(b.x, b.y + b.d / 2, b.h);
+  const t = `${metri(b.w)} × ${metri(b.d)}`;
+  ctx.font = `700 13px "Atkinson Hyperlegible", Verdana, sans-serif`;
+  const w = ctx.measureText(t).width + 16;
+  ctx.fillStyle = "#1b2233"; rrect(X - w / 2, Y + 8, w, 24, 6); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, X, Y + 20); ctx.textAlign = "left";
 }
 function griglia() { // un metro
   ctx.strokeStyle = "rgba(27,34,51,.16)"; ctx.lineWidth = 1;
@@ -715,6 +821,7 @@ cv.addEventListener("keydown", e => {
     ArrowDown: () => opz.cad ? vista.panY -= 40 : vista.pitch = clamp(vista.pitch - rad(6), rad(18), rad(90)),
     "+": () => vista.zoom = clamp(vista.zoom * 1.15, 0.5, ZMAX()), "=": () => vista.zoom = clamp(vista.zoom * 1.15, 0.5, ZMAX()),
     "-": () => vista.zoom = clamp(vista.zoom / 1.15, 0.5, ZMAX()),
+    Delete: () => opz.modifica && sel >= 0 && elimina(), Backspace: () => opz.modifica && sel >= 0 && elimina(),
     Escape: () => seleziona(-1),
   }[e.key];
   if (az) { e.preventDefault(); az(); aggiornaAlto(); disegna(); }
@@ -750,7 +857,8 @@ $("b-cad").onclick = () => {
   fermaRotazione();
   opz.cad = !opz.cad; premi("b-cad", opz.cad);
   $("b-cad").textContent = opz.cad ? "Mappa 3D" : "Pianta CAD";
-  for (const id of ["b-ruota", "b-alto", "b-braille", "b-etichette"]) $(id).disabled = opz.cad;
+  if (opz.cad && opz.modifica) $("b-modifica").click();
+  for (const id of ["b-ruota", "b-alto", "b-braille", "b-etichette", "b-modifica"]) $(id).disabled = opz.cad;
   $("hint").textContent = opz.cad ? "Planimetria CAD in scala · trascina per spostarti · rotella o due dita per lo zoom" : "Trascina per ruotare · rotella o due dita per lo zoom · frecce da tastiera";
   if (opz.cad) { // pianta intera centrata nello schermo
     const cx = (BASE.x0 + BASE.x1) / 2, cy = (BASE.y0 + BASE.y1) / 2;
@@ -765,9 +873,179 @@ $("b-alto").onclick = () => { fermaRotazione(); if (vista.pitch > rad(85)) anima
 $("b-braille").onclick = () => { opz.braille = !opz.braille; premi("b-braille", opz.braille); disegna(); };
 $("b-etichette").onclick = () => { opz.etichette = !opz.etichette; premi("b-etichette", opz.etichette); disegna(); };
 
-/* ---------- (la modifica della mappa è stata tolta: disposizione fissa) ---------- */
-function seleziona(i) { sel = i; disegna(); }
+/* ---------- modifica stile CAD ---------- */
+$("b-modifica").onclick = () => {
+  fermaRotazione();
+  opz.modifica = !opz.modifica; premi("b-modifica", opz.modifica);
+  $("b-modifica").textContent = opz.modifica ? "Fine modifica" : "Modifica";
+  $("editor").classList.toggle("on", opz.modifica);
+  cv.classList.toggle("edit", opz.modifica);
+  $("hint").textContent = opz.modifica ? "Tocca un blocco per selezionarlo e trascinalo · trascina il vuoto per ruotare · Maiusc + trascina per spostare la vista" : "Trascina per ruotare · rotella o due dita per lo zoom · frecce da tastiera";
+  if (opz.modifica) { aggiornaEditor(); if (vista.pitch < rad(85)) animaA(0, rad(90)); }
+  else seleziona(-1);
+  disegna();
+};
+function seleziona(i) { sel = i; aggiornaEditor(); disegna(); }
+function metri(v) { return (+v).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m"; }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function aggiornaEditor() {
+  const s = $("e-sel"); if (!s) return;
+  s.innerHTML = '<option value="-1">— nessuno —</option>' + blocchi.map((b, i) => `<option value="${i}">${i + 1}. ${esc(b.nome)}</option>`).join("");
+  s.value = sel;
+  const b = blocchi[sel], off = !b;
+  for (const id of ["e-nome", "n-x", "n-y", "n-w", "n-d", "n-h", "e-rot", "e-dup", "e-del"]) $(id).disabled = off;
+  $("e-col").innerHTML = PALETTE.map(p => `<button type="button" style="background:${p.c}" aria-label="${esc(p.nome)}" title="${esc(p.nome)}" aria-pressed="${!!b && p.c === b.c}" data-c="${p.c}" data-n="${esc(p.nome)}"></button>`).join("");
+  if (!b) { for (const id of ["e-nome", "n-x", "n-y", "n-w", "n-d", "n-h"]) $(id).value = ""; return; }
+  if (document.activeElement !== $("e-nome")) $("e-nome").value = b.nome;
+  for (const k of ["x", "y", "w", "d", "h"]) if (document.activeElement !== $("n-" + k)) $("n-" + k).value = (+b[k]).toFixed(2);
+}
+$("e-sel").onchange = e => seleziona(+e.target.value);
+$("e-nome").addEventListener("focus", memo);
+$("e-nome").oninput = e => { if (sel < 0) return; blocchi[sel].nome = e.target.value || "Senza nome"; salvaLocale(); disegna(); };
+for (const k of ["x", "y", "w", "d", "h"]) {
+  $("n-" + k).addEventListener("focus", memo);
+  $("n-" + k).oninput = e => {
+    if (sel < 0) return; const v = parseFloat(String(e.target.value).replace(",", "."));
+    if (!Number.isFinite(v)) return;
+    const lim = { x: [BASE.x0, BASE.x1], y: [BASE.y0, BASE.y1], w: [0.3, 30], d: [0.3, 20], h: [0.1, 3] }[k];
+    blocchi[sel][k] = clamp(v, lim[0], lim[1]); salvaLocale(); disegna();
+  };
+  $("n-" + k).onchange = () => aggiornaEditor();
+}
+$("e-col").onclick = e => {
+  const t = e.target.closest("button"); if (!t || sel < 0) return;
+  memo();
+  const b = blocchi[sel], vecchio = PALETTE.find(p => p.c === b.c);
+  b.c = t.dataset.c;
+  if ((!vecchio || b.nome === vecchio.nome || b.nome === "Nuovo stand") && t.dataset.n !== "Altro") b.nome = t.dataset.n;
+  salvaLocale(); disegna();
+};
+$("e-rot").onclick = () => { if (sel < 0) return; memo(); const b = blocchi[sel]; [b.w, b.d] = [b.d, b.w]; salvaLocale(); disegna(); };
+$("e-dup").onclick = () => { if (sel < 0) return; memo(); const b = clona(blocchi[sel]); b.x += 1.5; b.y += 1.5; blocchi.push(b); salvaLocale(); seleziona(blocchi.length - 1); };
+$("e-del").onclick = () => elimina();
+function elimina() { if (sel < 0) return; memo(); blocchi.splice(sel, 1); salvaLocale(); seleziona(Math.min(sel, blocchi.length - 1)); }
+$("e-add").onclick = () => { memo(); blocchi.push({ nome: "Nuovo stand", c: "#9a8f80", x: CENTRO.x, y: CENTRO.y - 6, w: 2.5, d: 2, h: 0.9 }); salvaLocale(); seleziona(blocchi.length - 1); };
+$("e-undo").onclick = () => { const u = undo.pop(); if (!u) return; blocchi = JSON.parse(u); sel = Math.min(sel, blocchi.length - 1); salvaLocale(); disegna(); };
+$("e-grid").onchange = e => { opz.griglia = e.target.checked; disegna(); };
+$("e-reset").onclick = () => { if (!confirm("Tornare alla disposizione originale? La tua versione su questo computer verrà sostituita (se vuoi tenerla, prima usa “Salva file”).")) return; memo(); blocchi = clona(ORIGINALE); salvaLocale(); nascondiBanner(); seleziona(-1); };
+$("e-svuota").onclick = () => {
+  if (!confirm("Partire da un cortile vuoto? Restano solo entrate e bagni; il resto lo disegni tu.")) return;
+  memo(); blocchi = clona(ORIGINALE).filter(b => /entrata|bagni/i.test(b.nome)); salvaLocale(); nascondiBanner(); seleziona(-1);
+};
+function nomeFile(est) { return "mappa-michelerio-" + (($("p-nome").value || "").trim().toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "proposta") + "-" + new Date().toISOString().slice(0, 10) + "." + est; }
+function scarica(testo, tipo, nome) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo], { type: tipo }));
+  a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+$("e-export").onclick = () => scarica(JSON.stringify({ versione: 1, salvato: new Date().toISOString(), blocchi }, null, 2), "application/json", nomeFile("json"));
+$("e-dxf").onclick = () => scarica(dxf(blocchi, "Proposta " + ($("p-nome").value.trim() || "")), "application/dxf", nomeFile("dxf"));
+$("e-import").onclick = () => $("e-file").click();
+$("e-file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const arr = Array.isArray(j) ? j : j.blocchi;
+    if (!valida(arr)) throw new Error();
+    memo(); blocchi = arr; salvaLocale(); nascondiBanner(); seleziona(-1);
+  } catch (err) { alert("Il file non sembra una mappa valida (serve il file .json salvato da questa pagina)."); }
+  e.target.value = "";
+};
+function valida(a) { return Array.isArray(a) && a.every(b => b && typeof b.nome === "string" && /^#[0-9a-f]{6}$/i.test(b.c) && [b.x, b.y, b.w, b.d, b.h].every(Number.isFinite)); }
+
+/* ---------- DXF (AutoCAD R12, ASCII): metri, origine = angolo nord-ovest del cortile, Y verso nord ----------
+   Ogni tipo di blocco ha il suo layer; i rettangoli hanno lo spessore (39) = altezza, quindi in 3D sono già estrusi. */
+const ACI = { "#80b252": 3, "#cdc840": 2, "#4e5496": 5, "#cea0d2": 6, "#58baac": 4, "#ed6658": 1, "#ecb45c": 30, "#68b6e4": 140, "#9a8f80": 8 };
+function layerDi(nome) { return (nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "") || "ALTRO").slice(0, 31); }
+function dxf(arr, titolo) {
+  const L = []; const g = (c, v) => L.push(String(c), String(v));
+  const f = v => (+v).toFixed(3);
+  const layers = new Map([["CORTILE", 7], ["TESTI", 7]]);
+  for (const b of arr) { const n = layerDi(b.nome); if (!layers.has(n)) layers.set(n, ACI[b.c.toLowerCase()] || 8); }
+  g(0, "SECTION"); g(2, "HEADER"); g(9, "$ACADVER"); g(1, "AC1009"); g(9, "$INSUNITS"); g(70, 6);
+  g(9, "$EXTMIN"); g(10, f(BASE.x0)); g(20, f(-BASE.y1)); g(30, 0); g(9, "$EXTMAX"); g(10, f(BASE.x1)); g(20, f(-BASE.y0)); g(30, 3);
+  g(0, "ENDSEC");
+  g(0, "SECTION"); g(2, "TABLES"); g(0, "TABLE"); g(2, "LAYER"); g(70, layers.size);
+  for (const [n, c] of layers) { g(0, "LAYER"); g(2, n); g(70, 0); g(62, c); g(6, "CONTINUOUS"); }
+  g(0, "ENDTAB"); g(0, "ENDSEC");
+  g(0, "SECTION"); g(2, "ENTITIES");
+  const rett = (layer, x0, y0, x1, y1, spess, colore) => {
+    g(0, "POLYLINE"); g(8, layer); if (colore) g(62, colore); g(66, 1); g(10, 0); g(20, 0); g(30, 0); if (spess) g(39, f(spess)); g(70, 1);
+    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) { g(0, "VERTEX"); g(8, layer); g(10, f(x)); g(20, f(-y)); g(30, 0); }
+    g(0, "SEQEND"); g(8, layer);
+  };
+  const testo = (t, x, y, h, layer = "TESTI") => { g(0, "TEXT"); g(8, layer); g(10, f(x)); g(20, f(-y)); g(30, 0); g(40, f(h)); g(1, t.replace(/[\r\n]+/g, " ")); g(72, 1); g(11, f(x)); g(21, f(-y)); g(31, 0); };
+  rett("CORTILE", CORTILE.x0, CORTILE.y0, CORTILE.x1, CORTILE.y1);
+  for (const s of STRADE) testo(s.t.toUpperCase(), s.x, s.y, 0.8, "CORTILE");
+  testo((titolo || "Proposta").trim() + " - Michelerio, Indisciplinato 2027", CORTILE.x0, BASE.y1 + 2.5, 0.6, "CORTILE");
+  for (const b of arr) {
+    const layer = layerDi(b.nome);
+    rett(layer, b.x - b.w / 2, b.y - b.d / 2, b.x + b.w / 2, b.y + b.d / 2, b.h);
+    testo(b.nome, b.x, b.y, Math.max(0.15, Math.min(0.45, Math.min(b.w, b.d) * 0.3)));
+  }
+  g(0, "ENDSEC"); g(0, "EOF");
+  return L.join("\r\n") + "\r\n";
+}
+
+/* ---------- proposte (servizio /api del sito) ---------- */
+let proposte = [];
+const listaProp = $("lista-proposte");
+function anteprima(arr) { // pianta vista dall'alto, in SVG
+  const vb = `${BASE.x0} ${BASE.y0} ${BASE.x1 - BASE.x0} ${BASE.y1 - BASE.y0}`;
+  const r = arr.map(b => `<rect x="${(b.x - b.w / 2).toFixed(2)}" y="${(b.y - b.d / 2).toFixed(2)}" width="${(+b.w).toFixed(2)}" height="${(+b.d).toFixed(2)}" fill="${b.c}" stroke="#1b2233" stroke-width=".12"/>`).join("");
+  return `<svg viewBox="${vb}" role="img" aria-label="Pianta della proposta"><image href="michelerio-cad.webp" x="${BASE.x0}" y="${BASE.y0}" width="${BASE.x1 - BASE.x0}" height="${BASE.y1 - BASE.y0}" opacity=".55"/>${r}</svg>`;
+}
+function mostraProposte() {
+  if (!proposte.length) { listaProp.innerHTML = '<p class="vuoto">Ancora nessuna proposta: premi “Modifica” sulla mappa, disegna la tua e caricala.</p>'; return; }
+  listaProp.innerHTML = proposte.map((p, i) => `<article class="proposta">${anteprima(p.blocchi)}<div class="corpo">
+    <h3>${esc(p.titolo || "Proposta di " + p.nome)}</h3>${p.nota ? `<p class="nota">${esc(p.nota)}</p>` : ""}
+    <p class="chi">${esc(p.nome)}${p.data ? " · " + data(p.data) : ""} · ${p.blocchi.length} blocchi</p>
+    <div class="azioni"><button class="btn primary" data-apri="${i}">Apri sulla mappa</button><button class="btn" data-dxf="${i}">Scarica .dxf</button><button class="btn" data-json="${i}">.json</button></div>
+  </div></article>`).join("");
+}
+listaProp.onclick = e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const p = proposte[+(t.dataset.apri ?? t.dataset.dxf ?? t.dataset.json)]; if (!p) return;
+  const base = "mappa-michelerio-" + p.id + "-" + (p.nome || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (t.dataset.dxf != null) return scarica(dxf(p.blocchi, (p.titolo || "Proposta") + " - " + p.nome), "application/dxf", base + ".dxf");
+  if (t.dataset.json != null) return scarica(JSON.stringify({ versione: 1, salvato: p.data, autore: p.nome, titolo: p.titolo, blocchi: p.blocchi }, null, 2), "application/json", base + ".json");
+  if (!confirm(`Aprire la proposta di ${p.nome} sulla mappa? Sostituisce la tua versione su questo computer (se vuoi tenerla, prima usa “Salva file” in Modifica).`)) return;
+  memo(); blocchi = clona(p.blocchi); salvaLocale(); seleziona(-1);
+  const bn = $("banner"); bn.hidden = false;
+  bn.innerHTML = `Stai guardando: ${esc(p.titolo || "proposta di " + p.nome)} · ${esc(p.nome)} <button class="btn piccolo" id="b-chiudi-banner">Torna all'originale</button>`;
+  $("b-chiudi-banner").onclick = () => { memo(); blocchi = clona(ORIGINALE); salvaLocale(); nascondiBanner(); seleziona(-1); };
+  $("mappa").scrollIntoView({ behavior: ridotto ? "auto" : "smooth" });
+};
+function nascondiBanner() { const bn = $("banner"); if (bn) bn.hidden = true; }
+async function caricaProposte() {
+  try { const j = await (await fetch(API + "/proposte", { cache: "no-store" })).json(); proposte = (j.proposte || []).filter(p => valida(p.blocchi)); mostraProposte(); }
+  catch (e) { listaProp.innerHTML = '<p class="vuoto">Non riesco a caricare le proposte in questo momento.</p>'; }
+}
+let pToken = "";
+async function domandaProp() {
+  $("p-cap").value = ""; $("p-cap-domanda").textContent = "…";
+  try { const j = await (await fetch(API + "/captcha", { cache: "no-store" })).json(); $("p-cap-domanda").textContent = j.domanda + " = ?"; pToken = j.token; }
+  catch (e) { $("p-cap-domanda").textContent = "non disponibile, riprova"; }
+}
+$("p-cap-nuova").onclick = domandaProp;
+$("f-prop").onsubmit = async e => {
+  e.preventDefault();
+  const st = $("p-stato");
+  if ($("p-nome").value.trim().length < 2) { st.textContent = "Scrivi il tuo nome o quello del gruppo."; $("p-nome").focus(); return; }
+  if (!blocchi.length) { st.textContent = "La mappa è vuota: aggiungi almeno un blocco."; return; }
+  if (!$("p-cap").value.trim()) { st.textContent = "Rispondi alla domanda di verifica."; $("p-cap").focus(); return; }
+  $("p-invia").disabled = true; st.textContent = "Caricamento…";
+  try {
+    const r = await fetch(API + "/proposte", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+      nome: $("p-nome").value.trim(), titolo: $("p-titolo").value.trim(), nota: $("p-nota").value.trim(), blocchi,
+      sito: $("p-sito").value, risposta: $("p-cap").value.trim(), token: pToken, tempo: Date.now() - aperta }) });
+    const j = await r.json();
+    if (j.ok) { st.textContent = "Fatto! La tua proposta è tra le Proposte, qui sotto: tutti la possono aprire e scaricare."; $("p-titolo").value = ""; $("p-nota").value = ""; caricaProposte(); }
+    else st.textContent = j.errore || "Proposta non caricata, riprova.";
+  } catch (err) { st.textContent = "Errore di rete: riprova."; }
+  $("p-invia").disabled = false; domandaProp();
+};
+try { $("p-nome").value = localStorage.getItem(STORE + "-nome") || ""; } catch (e) {}
+$("p-nome").oninput = e => { try { localStorage.setItem(STORE + "-nome", e.target.value); } catch (er) {} };
 
 /* ---------- avvio ---------- */
 $("titolo-braille").innerHTML = svgBraille("Michelerio", 6);
@@ -813,6 +1091,8 @@ $("f-idea").onsubmit = async e => {
 };
 nuovaDomanda();
 caricaIdee();
+domandaProp();
+caricaProposte();
 </script>
 </body>
 </html>
