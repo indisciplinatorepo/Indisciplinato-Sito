@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-02T06:48+00:00",
+ "aggiornato": "2026-12-03T06:37+00:00",
  "bandi": [
   {
    "id": "B-0003",
@@ -255,6 +255,22 @@
    "budget": "Dotazione 32.000 € per massimo 4 progetti. Contributo fino a 8.000 € e non oltre il 70% del costo del progetto. Progetto da avviare entro 6 mesi e concludere entro 12. Possibile campagna di crowdfunding su Produzioni dal Basso.",
    "spese": "Vedi bando (regolamento).",
    "link": "https://itasolidale.eu/wp-content/uploads/2026/11/BandoTerritori-di-Mutualita-ITASolidale.pdf",
+   "stato": "Aperto"
+  },
+  {
+   "id": "B-0023",
+   "inserito": "2026-12-03",
+   "titolo": "Erasmus+ 2027 – KA122 Mobilità nel settore dell'Educazione degli Adulti (progetti di breve durata)",
+   "ente": "Commissione europea – Agenzia Nazionale Erasmus+ INDIRE",
+   "fonte": "Fondazione",
+   "categoria": "Sociale",
+   "scadenza": "2027-02-18",
+   "vinaccia": "Da verificare: i progetti di breve durata non richiedono l'accreditamento Erasmus, e possono candidarsi le organizzazioni attive nell'educazione degli adulti anche non formale o informale; Vinaccia ha l'educazione e formazione (lett. d) nello statuto, ma va dimostrato che svolge attività formative per adulti (es. laboratori su vino naturale, agricoltura sostenibile, accessibilità). Servono un'organizzazione ospitante in un altro paese europeo e la capacità di gestire un progetto di 6-18 mesi.",
+   "ammissibili": "Organizzazioni che offrono educazione degli adulti formale, informale o non formale, enti pubblici locali e regionali, organismi di coordinamento e altre organizzazioni attive nel settore, con sede in Italia. Esclusi gli enti già accreditati Erasmus+ EdA. Massimo 3 progetti di breve durata in 5 anni.",
+   "destinatari": "Discenti adulti e personale/formatori del settore dell'educazione degli adulti, con mobilità in un altro paese del programma; massimo 30 partecipanti per progetto.",
+   "budget": "Dotazione nazionale 18,665 milioni € per KA122 e KA121 insieme. Contributi a costi unitari secondo la Guida al programma 2027; nessun cofinanziamento fisso indicato.",
+   "spese": "Vedi bando (Guida al programma Erasmus+ 2027: viaggio, supporto organizzativo, supporto individuale, inclusione, visite preparatorie).",
+   "link": "https://www.erasmusplus.it/educazione_adulti/mobilita/",
    "stato": "Aperto"
   }
  ]
