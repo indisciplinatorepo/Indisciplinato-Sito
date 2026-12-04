@@ -12,6 +12,7 @@ Accessibilità: obiettivo WCAG 2.2 AA. Analisi e decisioni di progetto nel repo 
 ## Pagina Michelerio (Liceo Artistico)
 
 - `public/liceo-artistico/` – mappa 3D del cortile costruita sulla planimetria CAD (Tav. 2 pavimentazione, in metri), vista "Pianta CAD" in scala, braille italiano disegnato a punti, idee in card, modulo "Suggerisci un'idea" con captcha, link utili.
+- `public/liceo-artistico/planimetria-michelerio.dwg` – planimetria CAD originale (AutoCAD 2000), scaricabile dal pulsante in cima alla pagina e da Link utili.
 - `public/liceo-artistico/michelerio-cad.webp` – planimetria resa in immagine (48 px/m, origine = filo interno muri ovest/nord del cortile).
 - `src/worker.js` – unico codice lato server: risponde solo a `/api/*` (captcha e idee). I dati stanno in un Durable Object SQLite, creato da Cloudflare al deploy: nulla da configurare.
 - Modifica in stile CAD (pulsante **Modifica**): sposta, ridimensiona (misure in metri), aggiungi, duplica, elimina i blocchi; la disposizione si salva da sola sul computer (localStorage). Si scarica per il CAD (`.dxf` R12 in metri, un layer per tipo, rettangoli con spessore = altezza) o come `.json` riapribile.

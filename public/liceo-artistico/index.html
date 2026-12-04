@@ -61,6 +61,9 @@ canvas#c.edit { cursor: crosshair; }
 .btn[aria-pressed="true"], .btn.primary { background: var(--ink); color: var(--paper); }
 .btn.warn { border-color: var(--tomato); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.hero .scarica-cad { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.hero .scarica-cad span { font-size: .95rem; margin: 0; }
 .hint { margin-left: auto; font-size: .88rem; color: var(--muted); }
 .status { font-size: .88rem; color: var(--muted); min-height: 1.3em; }
 
@@ -175,6 +178,7 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
     <h1 id="titolo">Michelerio</h1>
     <p class="braille-line" aria-hidden="true" id="titolo-braille"></p>
     <p>Il cortile di Palazzo del Michelerio come sarà il 15 e 16 maggio 2027. È la base da cui partire per progettare insieme la mappa tattile della fiera: girala, guardala dall'alto e, con <strong>Modifica</strong>, disegna la tua disposizione: sposta, ridimensiona e aggiungi i blocchi, scaricala per il CAD e caricala tra le proposte.</p>
+    <p class="scarica-cad"><a class="btn primary" href="planimetria-michelerio.dwg" download="Planimetria Michelerio.dwg">Scarica la planimetria CAD (.dwg)</a> <span>File AutoCAD del cortile, 5,5 MB</span></p>
   </section>
 
   <section class="mappa" id="mappa" aria-labelledby="mappa-t">
@@ -328,6 +332,8 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
         <p><a href="https://www.youtube.com/watch?v=fvv_qJ6_BHY" target="_blank" rel="noopener">Guarda il video su YouTube</a></p>
       </div>
       <ul class="link-lista">
+        <li><a href="planimetria-michelerio.dwg" download="Planimetria Michelerio.dwg">Planimetria CAD del Michelerio</a>
+          <span>Il disegno originale del cortile da aprire con AutoCAD o altri programmi CAD. File .dwg, 5,5 MB.</span></li>
         <li><a href="https://accessible-eu-centre.ec.europa.eu/document/download/c9621afb-60fb-4919-a131-f6187ff690b1_en?filename=ITALY_REFERENCE_2_Events%20for%20all.pdf" target="_blank" rel="noopener">Eventi per tutti. Principi ed indicazioni pratiche</a>
           <span>Guida di CPD – Consulta per le Persone in Difficoltà, con Fondazione CRT. Dalla biblioteca AccessibleEU della Commissione europea. PDF.</span></li>
         <li><a href="https://easpd.eu/fileadmin/user_upload/Projects/Organising-cultural-events-for-all.pdf" target="_blank" rel="noopener">Organising cultural events for all</a>

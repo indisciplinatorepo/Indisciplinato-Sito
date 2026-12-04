@@ -39,6 +39,10 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
 
+/liceo-artistico/planimetria-michelerio.dwg
+  Content-Type: application/acad
+  Content-Disposition: attachment; filename="Planimetria Michelerio.dwg"
+
 /grafica-e-social/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
