@@ -64,6 +64,7 @@ canvas#c.edit { cursor: crosshair; }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .hero .scarica-cad { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
 .hero .scarica-cad span { font-size: .95rem; margin: 0; }
+@media (max-width: 600px) { .hero .scarica-cad { flex-direction: column; align-items: stretch; gap: .35rem; } .hero .scarica-cad .btn { width: 100%; justify-content: center; text-align: center; } .hero .scarica-cad span { text-align: center; } }
 .hint { margin-left: auto; font-size: .88rem; color: var(--muted); }
 .status { font-size: .88rem; color: var(--muted); min-height: 1.3em; }
 
@@ -100,16 +101,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .proposta .azioni { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; padding-top: .4rem; }
 .proposta .azioni .btn { font-size: .85rem; min-height: 40px; padding: .35rem .8rem; }
 
-.prod { border-top: 1px solid var(--line); padding: 1rem; display: grid; gap: .6rem; }
-.prod h3 { font-size: 1.3rem; }
-.prod-righe { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; align-items: center; }
-.prod-riga { display: flex; gap: .55rem; align-items: center; }
-.prod-riga .sw { width: 22px; height: 22px; border-radius: 6px; }
-.prod-riga output { font-family: var(--display); font-weight: 800; font-size: 1.4rem; min-width: 2ch; text-align: center; }
-.prod-riga input { width: 4.5rem; font: inherit; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); min-height: 40px; }
-.prod-tot { font-weight: 700; padding: .5rem .8rem; border-radius: 10px; background: color-mix(in srgb, var(--mint) 18%, transparent); }
-.prod-tot.ko { background: color-mix(in srgb, var(--tomato) 16%, transparent); }
-.prod .row { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 /* legenda */
 .below { display: grid; gap: 1.5rem; grid-template-columns: 1fr; padding: 1.6rem 0 1rem; }
@@ -152,7 +143,8 @@ ul.legenda .d { font-size: .92rem; color: var(--muted); }
 .cad-pre { display: flex; gap: 1rem; align-items: center; }
 .cad-pre[hidden] { display: none; }
 .cad-pre img, .cad-pre .tile { width: 160px; aspect-ratio: 16 / 11; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-.cad-lista { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 1.2rem; }
+.cad-lista { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1.2rem; }
+@media (max-width: 900px) { .cad-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cad-it { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); text-decoration: none; }
 .cad-it img, .cad-it .tile { display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: contain; background: #fff; border-bottom: 1px solid var(--line); }
 .tile { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 1.6rem; color: #345995; background: repeating-linear-gradient(0deg, #fff 0 15px, #eef2f8 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, #eef2f8 15px 16px); }
@@ -210,23 +202,6 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
       <span class="hint" id="hint">Trascina per ruotare · rotella o due dita per lo zoom · frecce da tastiera</span>
     </div>
 
-    <div class="prod" id="prod" aria-label="Produttori">
-      <h3>Produttori</h3>
-      <p class="status">I tavoli da 3 m vanno ai posti già fissati: vignaioli nell'aiuola nord-est, agricoltori nell'aiuola sud-est. Si parte da zero.</p>
-      <div class="prod-righe">
-        <div class="prod-riga"><span class="sw" style="background:#80b252" aria-hidden="true"></span><b>Vignaioli</b>
-          <button class="btn piccolo" data-tav="vino" data-d="-1" aria-label="Togli un tavolo dei vignaioli">−</button><output id="n-vino">0</output><button class="btn piccolo" data-tav="vino" data-d="1" aria-label="Aggiungi un tavolo dei vignaioli">+</button></div>
-        <div class="prod-riga"><span class="sw" style="background:#cdc840" aria-hidden="true"></span><b>Agricoltori</b>
-          <button class="btn piccolo" data-tav="cibo" data-d="-1" aria-label="Togli un tavolo degli agricoltori">−</button><output id="n-cibo">0</output><button class="btn piccolo" data-tav="cibo" data-d="1" aria-label="Aggiungi un tavolo degli agricoltori">+</button></div>
-        <label class="prod-riga">Produttori per tavolo <input type="number" id="ppt" min="1" max="6" step="1" value="3"></label>
-      </div>
-      <p class="prod-tot" id="prod-tot" aria-live="polite"></p>
-      <div class="row">
-        <button class="btn primary" id="b-salva">Salva</button>
-        <button class="btn" id="b-csv">Scarica foglio (.csv)</button>
-      </div>
-      <p class="status" id="salva-st" role="status" aria-live="polite"></p>
-    </div>
     <p class="banner" id="banner" hidden></p>
     <div class="editor" id="editor" aria-label="Pannello di modifica">
       <fieldset>
@@ -1053,25 +1028,6 @@ function aggiornaProd() {
   const el = $("prod-tot"); el.classList.toggle("ko", tot < OBIETTIVO);
   el.textContent = `${nV + nC} tavoli · ${tot} posti produttore · ` + (tot >= OBIETTIVO ? `obiettivo di circa ${OBIETTIVO} coperto` + (tot > OBIETTIVO ? ` (avanzano ${tot - OBIETTIVO} posti)` : "") : `mancano ${OBIETTIVO - tot} posti per arrivare a circa ${OBIETTIVO}`);
 }
-$("prod").addEventListener("click", e => { const b = e.target.closest("[data-tav]"); if (!b) return; b.dataset.d === "1" ? aggiungiTavolo(b.dataset.tav) : togliTavolo(b.dataset.tav); });
-$("ppt").oninput = () => { try { localStorage.setItem(STORE + "-ppt", String(ppt())); } catch (e) {} aggiornaProd(); };
-try { const v = localStorage.getItem(STORE + "-ppt"); if (v) $("ppt").value = v; } catch (e) {}
-$("b-salva").onclick = () => {
-  let ok = true; try { localStorage.setItem(STORE, JSON.stringify(blocchi)); localStorage.setItem(STORE + "-t", String(Date.now())); } catch (e) { ok = false; }
-  $("salva-st").textContent = ok ? "Salvata su questo computer alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ". Per condividerla con tutti usa “Carica nelle proposte” in Modifica." : "Questo browser non permette di salvare: scarica il foglio o il file.";
-};
-$("b-csv").onclick = () => {
-  const q = v => { const t = String(v ?? ""); return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  const n = v => (Math.round(v * 100) / 100).toString().replace(".", ",");
-  const righe = [["Elemento", "Tipo", "X centro da ovest (m)", "Y centro da nord (m)", "Lunghezza est-ovest (m)", "Profondità nord-sud (m)", "Altezza (m)", "Colore"]];
-  const conta = {};
-  blocchi.forEach(b => { const k = b.tav || b.nome; conta[k] = (conta[k] || 0) + 1;
-    righe.push([b.tav ? `${b.nome} – tavolo ${conta[k]}` : b.nome, b.tav ? "Tavolo produttori 3 m" : "Area", n(b.x), n(b.y), n(b.w), n(b.d), n(b.h), b.c]); });
-  const nT = blocchi.filter(b => b.tav).length;
-  righe.push([], ["Tavoli produttori", nT], ["Produttori per tavolo", ppt()], ["Posti produttore", nT * ppt()]);
-  scarica("\ufeff" + righe.map(r => r.map(q).join(";")).join("\r\n"), "text/csv;charset=utf-8", nomeFile("csv"));
-};
-
 /* ---------- DXF (AutoCAD R12, ASCII): metri, origine = angolo nord-ovest del cortile, Y verso nord ----------
    Ogni tipo di blocco ha il suo layer; i rettangoli hanno lo spessore (39) = altezza, quindi in 3D sono già estrusi. */
 const ACI = { "#80b252": 3, "#cdc840": 2, "#4e5496": 5, "#cea0d2": 6, "#58baac": 4, "#ed6658": 1, "#ecb45c": 30, "#68b6e4": 140, "#9a8f80": 8 };
