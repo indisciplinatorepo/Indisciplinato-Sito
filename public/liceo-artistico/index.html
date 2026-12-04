@@ -147,6 +147,18 @@ ul.legenda .d { font-size: .92rem; color: var(--muted); }
 .cap-riga input { max-width: 9rem; }
 .btn.piccolo { font-size: .85rem; min-height: 40px; padding: .35rem .8rem; }
 #cap-domanda { font-family: var(--display); font-size: 1.15rem; }
+.form input[type=file] { width: 100%; font: inherit; padding: .5rem; border: 2px dashed var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); min-height: 48px; }
+.cap-d { font-family: var(--display); font-size: 1.15rem; }
+.cad-pre { display: flex; gap: 1rem; align-items: center; }
+.cad-pre[hidden] { display: none; }
+.cad-pre img, .cad-pre .tile { width: 160px; aspect-ratio: 16 / 11; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.cad-lista { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 1.2rem; }
+.cad-it { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); text-decoration: none; }
+.cad-it img, .cad-it .tile { display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: contain; background: #fff; border-bottom: 1px solid var(--line); }
+.tile { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 1.6rem; color: #345995; background: repeating-linear-gradient(0deg, #fff 0 15px, #eef2f8 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, #eef2f8 15px 16px); }
+.cad-it .nm { padding: .6rem .8rem .1rem; font-weight: 700; overflow-wrap: anywhere; }
+.cad-it .mt { padding: 0 .8rem .7rem; font-size: .85rem; color: var(--muted); }
+.cad-it:hover .nm, .cad-it:focus-visible .nm { text-decoration: underline; }
 .trappola { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .idee { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .idea { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.2rem; border-top: 6px solid var(--mint); display: flex; flex-direction: column; gap: .6rem; }
@@ -286,6 +298,37 @@ footer.piede { border-top: 1px solid var(--line); margin-top: 2rem; padding: 1.2
     <h2 id="prop-t">Proposte</h2>
     <p class="intro">Le disposizioni del cortile disegnate da ognuno. Aprile sulla mappa per guardarle in 3D o ripartire da lì, scaricale per il CAD.</p>
     <div class="proposte" id="lista-proposte" aria-live="polite"></div>
+  </section>
+
+  <section class="blocco" id="cad" aria-labelledby="cad-t">
+    <h2 id="cad-t">Carica il tuo CAD</h2>
+    <form id="f-cad" class="card form" novalidate>
+      <div class="campi">
+        <div>
+          <label for="c-file">File <span class="opz">(.dwg, .dxf, .pdf, .png o .jpg, fino a 10 MB)</span></label>
+          <input type="file" id="c-file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg" required>
+        </div>
+        <div>
+          <label for="c-nome">Nome</label>
+          <input type="text" id="c-nome" maxlength="60" autocomplete="name" required>
+        </div>
+        <div class="largo cad-pre" id="c-pre" hidden></div>
+        <div class="trappola" aria-hidden="true">
+          <label for="c-sito">Lascia vuoto questo campo</label>
+          <input type="text" id="c-sito" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="captcha">
+          <label for="c-cap">Verifica: <span id="c-cap-domanda" class="cap-d">…</span></label>
+          <div class="cap-riga">
+            <input type="text" id="c-cap" inputmode="numeric" autocomplete="off" required>
+            <button type="button" class="btn piccolo" id="c-cap-nuova">Altra domanda</button>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn primary" id="c-invia">Carica</button>
+      <p class="status" id="c-stato" role="status" aria-live="polite"></p>
+    </form>
+    <div class="cad-lista" id="lista-cad" aria-live="polite"></div>
   </section>
 
   <section class="blocco" id="idee" aria-labelledby="idee-t">
@@ -1165,6 +1208,102 @@ $("f-idea").onsubmit = async e => {
   } catch (err) { st.textContent = "Errore di rete: riprova."; }
   $("i-invia").disabled = false; nuovaDomanda();
 };
+// ---------- Carica il tuo CAD: file + nome, elenco con anteprima ----------
+let cToken = "", cAnt = "";
+const cAperta = Date.now();
+async function domandaCad() {
+  $("c-cap").value = ""; $("c-cap-domanda").textContent = "…";
+  try { const j = await (await fetch(API + "/captcha", { cache: "no-store" })).json(); $("c-cap-domanda").textContent = j.domanda + " = ?"; cToken = j.token; }
+  catch (e) { $("c-cap-domanda").textContent = "non disponibile, riprova"; }
+}
+$("c-cap-nuova").onclick = domandaCad;
+const estCad = n => String(n || "").toLowerCase().split(".").pop();
+function dxfSegmenti(txt) { // LINE, LWPOLYLINE, POLYLINE, CIRCLE, ARC della sezione ENTITIES
+  const L = txt.split(/\r?\n/), segs = [];
+  let inEnt = false, tipo = "", g = [], poly = null;
+  const chiudi = () => {
+    const v = c => { const x = g.find(e => e[0] === c); return x ? parseFloat(x[1]) : NaN; };
+    if (tipo === "LINE") segs.push([v(10), v(20), v(11), v(21)]);
+    else if (tipo === "LWPOLYLINE") { const xs = g.filter(e => e[0] === 10).map(e => +e[1]), ys = g.filter(e => e[0] === 20).map(e => +e[1]); for (let i = 1; i < xs.length; i++) segs.push([xs[i - 1], ys[i - 1], xs[i], ys[i]]); if ((v(70) & 1) && xs.length > 2) segs.push([xs[xs.length - 1], ys[ys.length - 1], xs[0], ys[0]]); }
+    else if (tipo === "CIRCLE" || tipo === "ARC") { const cx = v(10), cy = v(20), r = v(40); let a0 = tipo === "ARC" ? v(50) : 0, a1 = tipo === "ARC" ? v(51) : 360; if (a1 < a0) a1 += 360; const n = Math.max(6, Math.ceil((a1 - a0) / 10)); for (let i = 0; i < n; i++) { const t0 = (a0 + (a1 - a0) * i / n) * Math.PI / 180, t1 = (a0 + (a1 - a0) * (i + 1) / n) * Math.PI / 180; segs.push([cx + r * Math.cos(t0), cy + r * Math.sin(t0), cx + r * Math.cos(t1), cy + r * Math.sin(t1)]); } }
+    else if (tipo === "VERTEX" && poly) { const x = v(10), y = v(20); if (poly.length) segs.push([poly[poly.length - 2], poly[poly.length - 1], x, y]); poly.push(x, y); }
+    if (tipo === "POLYLINE") poly = []; if (tipo === "SEQEND") poly = null;
+  };
+  for (let i = 0; i + 1 < L.length && segs.length < 150000; i += 2) {
+    const c = +L[i].trim(), val = L[i + 1].trim();
+    if (c === 0) { if (inEnt) chiudi(); g = []; tipo = val; if (val === "ENDSEC") inEnt = false; continue; }
+    if (c === 2 && tipo === "SECTION") inEnt = val === "ENTITIES";
+    if (inEnt) g.push([c, val]);
+  }
+  return segs.filter(s => s.every(Number.isFinite));
+}
+function caricaScript(src) { return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+async function anteprimaCad(file) {
+  const ext = estCad(file.name), W = 480, H = 330, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  const fit = (w, h) => { const k = Math.min((W - 16) / w, (H - 16) / h); return [k, (W - w * k) / 2, (H - h * k) / 2]; };
+  const disegnaImg = async blob => { const bm = await createImageBitmap(blob); const [k, ox, oy] = fit(bm.width, bm.height); g.drawImage(bm, ox, oy, bm.width * k, bm.height * k); };
+  if (ext === "png" || ext === "jpg" || ext === "jpeg") await disegnaImg(file);
+  else if (ext === "dxf") {
+    const segs = dxfSegmenti(await file.text()); if (!segs.length) return "";
+    let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (const [a, b, c, d] of segs) { x0 = Math.min(x0, a, c); x1 = Math.max(x1, a, c); y0 = Math.min(y0, b, d); y1 = Math.max(y1, b, d); }
+    const [k, ox, oy] = fit(Math.max(x1 - x0, 1e-9), Math.max(y1 - y0, 1e-9));
+    g.strokeStyle = "#1b2233"; g.lineWidth = 1.3; g.beginPath();
+    for (const [a, b, c, d] of segs) { g.moveTo(ox + (a - x0) * k, H - oy - (b - y0) * k); g.lineTo(ox + (c - x0) * k, H - oy - (d - y0) * k); }
+    g.stroke();
+  } else if (ext === "pdf") {
+    if (!window.pdfjsLib) { await caricaScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, pg = await pdf.getPage(1), v1 = pg.getViewport({ scale: 1 });
+    const [k] = fit(v1.width, v1.height), vp = pg.getViewport({ scale: k }), c2 = document.createElement("canvas"); c2.width = vp.width; c2.height = vp.height;
+    await pg.render({ canvasContext: c2.getContext("2d"), viewport: vp }).promise; g.drawImage(c2, (W - vp.width) / 2, (H - vp.height) / 2);
+  } else if (ext === "dwg") { // anteprima salvata dentro il DWG, se c'è
+    const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
+    let o = dv.getUint32(0x0d, true) + 16; if (o + 5 > buf.length) return "";
+    const n = buf[o + 4]; o += 5; let blob = null;
+    for (let i = 0; i < n; i++, o += 9) {
+      const code = buf[o], st = dv.getUint32(o + 1, true), sz = dv.getUint32(o + 5, true);
+      if (code === 6) blob = new Blob([buf.slice(st, st + sz)], { type: "image/png" });
+      if (code === 2 && !blob) { const bits = dv.getUint16(st + 14, true), clr = dv.getUint32(st + 32, true) || (bits <= 8 ? 1 << bits : 0), off = 14 + dv.getUint32(st, true) + clr * 4, h = new Uint8Array(14), hv = new DataView(h.buffer); h[0] = 66; h[1] = 77; hv.setUint32(2, 14 + sz, true); hv.setUint32(10, off, true); blob = new Blob([h, buf.slice(st, st + sz)], { type: "image/bmp" }); }
+    }
+    if (!blob) return ""; await disegnaImg(blob);
+  } else return "";
+  return cv.toDataURL("image/jpeg", 0.7);
+}
+const pesoCad = b => b < 102400 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(1).replace(".", ",") + " MB";
+const tileCad = ext => `<span class="tile" aria-hidden="true">${esc(ext.toUpperCase())}</span>`;
+$("c-file").onchange = async () => {
+  const f = $("c-file").files[0], pre = $("c-pre"); cAnt = ""; pre.hidden = !f; if (!f) return;
+  pre.innerHTML = `${tileCad(estCad(f.name))}<span>${esc(f.name)} · ${pesoCad(f.size)}</span>`;
+  try { cAnt = await anteprimaCad(f); } catch (e) { cAnt = ""; }
+  if (cAnt) pre.querySelector(".tile").outerHTML = `<img src="${cAnt}" alt="Anteprima di ${esc(f.name)}">`;
+};
+async function caricaCad() {
+  const el = $("lista-cad");
+  try {
+    const j = await (await fetch(API + "/cad", { cache: "no-store" })).json(), lista = j.cad || [];
+    el.innerHTML = lista.length ? lista.map(c => `<a class="cad-it" href="${API}/cad/file?id=${encodeURIComponent(c.id)}" download="${esc(c.file)}">${c.anteprima ? `<img src="${esc(c.anteprima)}" alt="" loading="lazy">` : tileCad(c.tipo)}<span class="nm">${esc(c.nome)}</span><span class="mt">${esc(c.tipo.toUpperCase())} · ${pesoCad(c.bytes)} · scarica</span></a>`).join("") : '<p class="vuoto">Ancora nessun file caricato.</p>';
+  } catch (e) { el.innerHTML = '<p class="vuoto">Non riesco a caricare i file in questo momento.</p>'; }
+}
+$("f-cad").onsubmit = async e => {
+  e.preventDefault();
+  const st = $("c-stato"), f = $("c-file").files[0], nome = $("c-nome").value.trim();
+  if (!f) { st.textContent = "Scegli il file da caricare."; $("c-file").focus(); return; }
+  if (f.size > 10 * 1048576) { st.textContent = "Il file è troppo grande: massimo 10 MB."; return; }
+  if (nome.length < 2) { st.textContent = "Scrivi il tuo nome."; $("c-nome").focus(); return; }
+  if (!$("c-cap").value.trim()) { st.textContent = "Rispondi alla domanda di verifica."; $("c-cap").focus(); return; }
+  const fd = new FormData();
+  fd.set("file", f); fd.set("nome", nome); fd.set("anteprima", cAnt); fd.set("sito", $("c-sito").value);
+  fd.set("risposta", $("c-cap").value.trim()); fd.set("token", cToken); fd.set("tempo", String(Date.now() - cAperta));
+  $("c-invia").disabled = true; st.textContent = "Caricamento in corso…";
+  try {
+    const j = await (await fetch(API + "/cad", { method: "POST", body: fd })).json();
+    if (j.ok) { st.textContent = "Fatto! Il tuo file è nell'elenco qui sotto."; $("f-cad").reset(); $("c-pre").hidden = true; cAnt = ""; caricaCad(); }
+    else st.textContent = j.errore || "File non caricato, riprova.";
+  } catch (err) { st.textContent = "Errore di rete: riprova."; }
+  $("c-invia").disabled = false; domandaCad();
+};
+domandaCad();
+caricaCad();
 nuovaDomanda();
 caricaIdee();
 domandaProp();

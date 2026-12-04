@@ -12,6 +12,11 @@
  * /api/proposte           POST -> { ok, id } | { ok:false, errore } nuova disposizione (captcha + controlli)
  * /api/proposte/nascondi  POST { id, chiave }                   moderazione (serve il secret ADMIN_KEY)
  * /api/proposte/mostra    POST { id, chiave }
+ * /api/cad                GET  -> { cad: [...] }                file CAD caricati dalla pagina Michelerio (nome, tipo, anteprima)
+ * /api/cad                POST multipart: file, nome, anteprima + controlli anti-spam -> { ok, id }
+ * /api/cad/file?id=N      GET  -> il file, da scaricare
+ * /api/cad/nascondi       POST { id, chiave }                   moderazione (serve il secret ADMIN_KEY)
+ * /api/cad/mostra         POST { id, chiave }
  * /api/disponibilita      POST -> { ok } | { ok:false, errore } disponibilità dei produttori per sabato/domenica 2027
  * /api/disponibilita/elenco?t=TOKEN  GET -> { risposte: [...] } per la pagina riservata /disponibilita-95f986c475/
  *
@@ -41,6 +46,9 @@ const errore = (msg, status = 200) => json({ ok: false, errore: msg }, status);
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 // token della pagina riservata con le risposte (stesso modello delle altre pagine riservate: chi ha il link vede)
 const TOKEN_DISPONIBILITA = "d8bcafbfae805b1ebd249ed9";
+// file CAD: fino a 10 MB, salvati a pezzi da 1 MB nel database del Durable Object
+const CAD_MAX = 10 * 1024 * 1024, CAD_PEZZO = 1024 * 1024;
+const CAD_TIPI = { dwg: "application/acad", dxf: "application/dxf", pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
 const pulisci = (s, max) => String(s ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
 
 export class Idee {
@@ -60,6 +68,10 @@ export class Idee {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS proposte (
       id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, nome TEXT NOT NULL DEFAULT '', titolo TEXT NOT NULL DEFAULT '',
       nota TEXT NOT NULL DEFAULT '', blocchi TEXT NOT NULL, visibile INTEGER NOT NULL DEFAULT 1, ip TEXT NOT NULL DEFAULT '')`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS cad (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, nome TEXT NOT NULL, file TEXT NOT NULL, tipo TEXT NOT NULL,
+      bytes INTEGER NOT NULL, anteprima TEXT NOT NULL DEFAULT '', visibile INTEGER NOT NULL DEFAULT 1, ip TEXT NOT NULL DEFAULT '')`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS cad_parti (cad_id INTEGER NOT NULL, n INTEGER NOT NULL, dati BLOB NOT NULL, PRIMARY KEY (cad_id, n))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS conf (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
     if (!this.conf("semi-1")) {
       for (const i of IDEE_INIZIALI) this.sql.exec("INSERT INTO idee (data, nome, idea) VALUES (?, ?, ?)", i.data, i.nome, i.idea);
@@ -90,6 +102,9 @@ export class Idee {
       if (request.method === "GET" && p === "/api/idee") return this.elenco();
       if (request.method === "GET" && p === "/api/proposte") return this.elencoProposte();
       if (request.method === "GET" && p === "/api/disponibilita/elenco") return this.elencoDisponibilita(url);
+      if (request.method === "GET" && p === "/api/cad") return this.elencoCad();
+      if (request.method === "GET" && p === "/api/cad/file") return this.fileCad(url);
+      if (request.method === "POST" && p === "/api/cad") return this.nuovoCad(request);
       if (request.method === "POST") {
         const testo = await request.text();
         if (testo.length > 60000) return errore("Richiesta troppo grande.", 413);
@@ -98,6 +113,8 @@ export class Idee {
         if (p === "/api/idee") return this.nuova(dati, request);
         if (p === "/api/disponibilita") return this.nuovaDisponibilita(dati, request);
         if (p === "/api/proposte") return this.nuovaProposta(dati, request);
+        if (p === "/api/cad/nascondi") return this.visibilita(dati, 0, "cad");
+        if (p === "/api/cad/mostra") return this.visibilita(dati, 1, "cad");
         if (p === "/api/proposte/nascondi") return this.visibilita(dati, 0, "proposte");
         if (p === "/api/proposte/mostra") return this.visibilita(dati, 1, "proposte");
         if (p === "/api/idee/nascondi") return this.visibilita(dati, 0);
@@ -209,10 +226,58 @@ export class Idee {
     return json({ ok: true, id });
   }
 
+  elencoCad() {
+    const cad = this.sql.exec("SELECT id, data, nome, file, tipo, bytes, anteprima FROM cad WHERE visibile = 1 ORDER BY id DESC LIMIT 150").toArray();
+    return json({ ok: true, cad });
+  }
+
+  async nuovoCad(request) {
+    if (Number(request.headers.get("content-length") || 0) > CAD_MAX + 300000) return errore("File troppo grande: massimo 10 MB.", 413);
+    let f;
+    try { f = await request.formData(); } catch { return errore("Richiesta non valida.", 400); }
+    const no = await this.verifica({ sito: f.get("sito"), tempo: f.get("tempo"), token: f.get("token"), risposta: f.get("risposta") });
+    if (no) return errore(no);
+    const nome = pulisci(f.get("nome"), 60);
+    if (nome.length < 2) return errore("Scrivi il tuo nome (o quello del gruppo).");
+    const file = f.get("file");
+    if (!file || typeof file === "string" || !file.size) return errore("Scegli il file CAD da caricare.");
+    if (file.size > CAD_MAX) return errore("File troppo grande: massimo 10 MB.");
+    const ext = String(file.name || "").toLowerCase().split(".").pop();
+    if (!CAD_TIPI[ext]) return errore("Formato non accettato: carica un file .dwg, .dxf, .pdf, .png o .jpg.");
+    const nomeFile = pulisci(String(file.name).replace(/[\\/]/g, "_"), 120) || "disegno." + ext;
+    let ant = String(f.get("anteprima") || "");
+    if (ant.length > 60000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ant)) ant = "";
+    const ip = await this.hmac("ip|" + (request.headers.get("CF-Connecting-IP") || ""));
+    const dieciMin = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM cad WHERE ip = ? AND data > ?", ip, dieciMin).toArray()[0].n >= 20) return errore("Troppi file in poco tempo da questa rete: riprova tra qualche minuto.");
+    const buf = new Uint8Array(await file.arrayBuffer());
+    this.sql.exec("INSERT INTO cad (data, nome, file, tipo, bytes, anteprima, ip) VALUES (?, ?, ?, ?, ?, ?, ?)", new Date().toISOString(), nome, nomeFile, ext, buf.length, ant, ip);
+    const id = this.sql.exec("SELECT last_insert_rowid() AS id").toArray()[0].id;
+    for (let i = 0, n = 0; i < buf.length; i += CAD_PEZZO, n++) this.sql.exec("INSERT INTO cad_parti (cad_id, n, dati) VALUES (?, ?, ?)", id, n, buf.slice(i, i + CAD_PEZZO).buffer);
+    return json({ ok: true, id });
+  }
+
+  fileCad(url) {
+    const id = Number(url.searchParams.get("id"));
+    const r = this.sql.exec("SELECT file, tipo, bytes FROM cad WHERE id = ? AND visibile = 1", id).toArray()[0];
+    if (!r) return errore("File non trovato.", 404);
+    const parti = this.sql.exec("SELECT dati FROM cad_parti WHERE cad_id = ? ORDER BY n", id).toArray();
+    const out = new Uint8Array(r.bytes);
+    let o = 0;
+    for (const p of parti) { const a = new Uint8Array(p.dati); out.set(a, o); o += a.length; }
+    const ascii = r.file.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
+    return new Response(out, { headers: {
+      "content-type": CAD_TIPI[r.tipo] || "application/octet-stream",
+      "content-disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(r.file)}`,
+      "x-content-type-options": "nosniff", "cache-control": "no-store", "x-robots-tag": "noindex",
+    } });
+  }
+
   visibilita(d, v, tabella = "idee") {
     const k = this.env.ADMIN_KEY;
     if (!k || d.chiave !== k) return errore("Non autorizzato.", 403);
-    this.sql.exec(`UPDATE ${tabella === "proposte" ? "proposte" : "idee"} SET visibile = ? WHERE id = ?`, v, Number(d.id));
+    const t = ["proposte", "cad"].includes(tabella) ? tabella : "idee";
+    this.sql.exec(`UPDATE ${t} SET visibile = ? WHERE id = ?`, v, Number(d.id));
     return json({ ok: true });
   }
 }
