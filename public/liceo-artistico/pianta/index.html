@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pianta di lavoro · Michelerio · Indisciplinato 2027</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#345995">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
+<style>
+/* VOICE: strumento di cantiere, come la mappa del Michelerio: diretto, misure prima di tutto.
+   IDEA: la pianta del luogo stesa sul tavolo con la sagoma della giostra ritagliata, da spostare a mano.
+   PICTURE: la pianta in scala (rilievo per il Carmine, CAD per il Michelerio) con la giostra trascinabile e le quote vive.
+   COLOUR and TYPE: bianco, inchiostro, rosso giostra; Bricolage + Atkinson come il resto del progetto.
+   LAYOUT: titolo, menu del luogo, pianta grande con il pannello misure accanto; su telefono pianta sopra e comandi sotto. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1d1d1b,#ecebe6);--mut:light-dark(#62605a,#a9a69d);--line:light-dark(#e3e0d8,#2c3035);--card:light-dark(#f6f4ef,#1d2024);--red:#c8342b;--chip:light-dark(#ffffff,#22262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.hd{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 16px 14px}
+.logo{height:clamp(22px,3.2vw,32px);width:auto}
+.back{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.ttl{font-weight:700;font-size:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+#venue{font:inherit;font-size:17px;font-weight:700;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 40px 0 14px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 14px) 21px;background-size:6px 6px;background-repeat:no-repeat;min-width:min(100%,340px);text-align:center}
+#venue:focus-visible,select.sm:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select.sm{font:inherit;font-size:15px;min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink)}
+.pfig{position:relative;background:var(--card);border-block:1px solid var(--line);overflow:hidden;touch-action:none;display:flex;justify-content:center}
+.pfig svg{display:block;width:100%;height:auto;max-height:calc(100vh - 8px);user-select:none}
+@media (orientation:landscape) and (min-width:700px){.hd{flex-direction:row;justify-content:center;gap:24px;padding:10px 16px}.logo{height:30px}.pfig svg{height:calc(100vh - 70px);width:auto;max-width:100%}}
+.fs{position:absolute;right:10px;top:10px;z-index:2;font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.fs:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pfig:fullscreen{align-items:center;background:var(--card)}
+.pfig:fullscreen svg{height:100vh;width:auto;max-width:100vw;max-height:100vh}
+.fld.wide{grid-template-columns:1fr 170px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,14px) 40px;display:grid;gap:16px}
+.ctrl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.ins{display:grid;gap:8px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tri .c{justify-content:center;padding:0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.card h2{font:700 20px "Bricolage Grotesque",sans-serif;margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.prodc .ppt{max-width:360px}
+.pr{display:grid;grid-template-columns:110px auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:0}
+.pr .nm{font-weight:700;display:flex;align-items:center;gap:6px}
+.pr .st{display:flex;align-items:center;gap:8px}
+.pr .st b{font:800 26px "Bricolage Grotesque",sans-serif;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.pr .st .c{width:44px;padding:0;justify-content:center;font-size:20px}
+.pr .out{text-align:right;font-size:15px;color:var(--mut)}
+.pr .out b{display:block;font:800 22px "Bricolage Grotesque",sans-serif;color:var(--ink)}
+.pr.tot .out b{color:var(--ink)}
+.goal{padding:8px 12px;border-radius:10px;font-weight:700;background:color-mix(in srgb,#3f7f3a 14%,transparent)}
+.goal.ko{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+@media(max-width:900px){.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .read{grid-column:1/-1}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ctrl{grid-template-columns:minmax(0,1fr)}.pr{grid-template-columns:80px auto minmax(0,1fr)}}
+.read{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.read div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.read b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.read .ko{color:var(--red)}
+.read .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:700}
+.fld{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;font-size:15px}
+.fld input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);text-align:right;width:100%}
+.fld input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.fld[hidden]{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.c{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+button.c[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.c[hidden]{display:none}
+button.c:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.obs{font-size:14px;color:var(--mut)}
+.pvb{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.pvb h2{font:700 20px "Bricolage Grotesque",sans-serif;margin:0}
+button.c.sm{min-height:40px;font-size:14px;padding:0 12px}
+.pvr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:2px 0}
+.pvr.on button.c:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pvr.ko span{color:var(--red);font-weight:700}
+.cust{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cust h3{font:700 16px "Bricolage Grotesque",sans-serif;margin:0}
+.cust .fld{grid-template-columns:1fr 130px}
+#iSedM{width:100%}
+button.c.pri{background:var(--red);border-color:var(--red);color:#fff}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+
+</style>
+</head>
+<body>
+<header class="hd">
+  <a class="back" href="../">← Michelerio</a>
+  <img class="logo" src="/logo.png" alt="Indisciplinato" width="900" height="118">
+  <select id="venue" aria-label="Luogo" hidden><option value="michelerio">Cortile del Michelerio · Asti</option></select>
+  <span class="ttl">Pianta di lavoro · Cortile del Michelerio</span>
+</header>
+<main>
+  <div class="pfig" id="pfig"><button class="fs" id="bFs" type="button">Schermo intero</button><svg id="pl" aria-label="Pianta del luogo con la giostra"></svg></div>
+  <div class="wrap">
+    <section class="ctrl">
+      <div class="read" id="rd"></div>
+      <div class="ins">
+        <label class="fld" id="fW">Prato, lato lungo (m)<input id="iW" type="number" inputmode="decimal" step="0.1" min="5" max="60"></label>
+        <label class="fld" id="fH">Prato, lato corto (m)<input id="iH" type="number" inputmode="decimal" step="0.1" min="5" max="60"></label>
+        <label class="fld">Telo, Ø (m)<input id="iD" type="number" inputmode="decimal" step="0.1" min="3" max="12"></label>
+        <label class="fld">Pedana, lato (m)<input id="iP" type="number" inputmode="decimal" step="0.1" min="1" max="8"></label>
+      </div>
+      <div class="tri">
+        <button class="c" id="bCen">Centra</button>
+        <button class="c" id="bRot">Ruota 15°</button>
+        <button class="c" id="bQuote" aria-pressed="true">Quote</button>
+      </div>
+    </section>
+
+    <section class="card prodc">
+      <h2>Produttori</h2>
+      <div id="prod"></div>
+      <label class="fld ppt">Produttori per tavolo<input id="iPPT" type="number" inputmode="numeric" step="1" min="1" max="6"></label>
+    </section>
+
+    <div class="cols">
+      <section class="card">
+        <h2>Sedie e transenne</h2>
+        <div class="read" id="sedCnt"></div>
+        <label class="fld wide">Dove<select id="iSedM" class="sm"><option value="lato">Lato est e sud</option><option value="tutto">Tutto intorno</option></select></label>
+        <label class="fld">Numero di sedie<input id="iSed" type="number" inputmode="numeric" step="1" min="0" max="200"></label>
+        <div class="btns">
+          <button class="c pri sm" id="bSed">Disponi attorno alla giostra</button>
+          <button class="c sm" data-one="sedia">+ Sedia</button>
+          <button class="c sm" data-del1="sedia">− Sedia</button>
+          <button class="c sm" data-one="trans">+ Transenna</button>
+          <button class="c sm" data-del1="trans">− Transenna</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Padiglioni</h2>
+        <div class="btns">
+          <button class="c sm" data-add="ott5">+ Ottagonale 5 m</button>
+          <button class="c sm" data-add="q5">+ Quadrato 5 × 5</button>
+          <button class="c sm" data-add="tonda5">+ Tonda Ø 5</button>
+          <button class="c sm" data-add="q2">+ Quadrato 2 × 2</button>
+          <button class="c sm" data-add="r39">+ Rettangolare 3 × 9</button>
+        </div>
+        <form class="cust" id="cForm" novalidate>
+          <h3 id="cTit">Blocco personalizzato</h3>
+          <label class="fld wide">Nome<input id="cN" type="text" maxlength="30" placeholder="Palco, bar, cassa…" style="text-align:left"></label>
+          <label class="fld">Larghezza (m)<input id="cW" type="number" inputmode="decimal" step="0.1" min="0.2" max="40" value="3"></label>
+          <label class="fld">Profondità (m)<input id="cD" type="number" inputmode="decimal" step="0.1" min="0.2" max="40" value="2"></label>
+          <label class="fld">Colore<input id="cC" type="color" value="#58baac" style="padding:4px"></label>
+          <div class="btns"><button class="c pri sm" id="cAdd" type="submit">Aggiungi blocco</button><button class="c sm" id="cSave" type="button" hidden>Salva sul selezionato</button></div>
+        </form>
+        <div id="pvList"></div>
+      </section>
+    </div>
+  </div>
+  <div hidden><p id="vNote"></p><div id="obsList"></div><button id="bObs"></button><button id="bCopy"></button><button id="bReset"></button></div>
+</main>
+<script>
+{
+"use strict";
+const TAVOLI = [
+  { t: "tav", z: "vino", x: 22.5, y: 5.74, r: 0 }, { t: "tav", z: "vino", x: 25.5, y: 5.74, r: 0 }, { t: "tav", z: "vino", x: 28.5, y: 5.74, r: 0 },
+  { t: "tav", z: "vino", x: 31.72, y: 8.0, r: 90 }, { t: "tav", z: "vino", x: 31.72, y: 11.0, r: 90 }, { t: "tav", z: "vino", x: 31.72, y: 14.0, r: 90 }, { t: "tav", z: "vino", x: 31.72, y: 17.0, r: 90 },
+  { t: "tav", z: "vino", x: 20.3, y: 14.5, r: 90 }, { t: "tav", z: "vino", x: 23.1, y: 17.2, r: 0 },
+  { t: "tav", z: "cibo", x: 22.5, y: 35.38, r: 0 }, { t: "tav", z: "cibo", x: 25.5, y: 35.38, r: 0 }, { t: "tav", z: "cibo", x: 28.5, y: 35.38, r: 0 },
+  { t: "tav", z: "cibo", x: 31.72, y: 24.04, r: 90 }, { t: "tav", z: "cibo", x: 31.72, y: 27.04, r: 90 }, { t: "tav", z: "cibo", x: 31.72, y: 30.04, r: 90 }, { t: "tav", z: "cibo", x: 31.72, y: 33.04, r: 90 },
+  { t: "tav", z: "cibo", x: 20.3, y: 26.6, r: 90 }, { t: "tav", z: "cibo", x: 23.1, y: 23.94, r: 0 } ];
+const LEGNO = [{ t: "legno", x: 5.6, y: 24.0, r: 90 }, { t: "legno", x: 5.6, y: 27.0, r: 90 }, { t: "legno", x: 5.6, y: 30.0, r: 90 }, { t: "legno", x: 5.6, y: 33.0, r: 90 },
+  { t: "legno", x: 13.6, y: 31.0, r: 90 }, { t: "legno", x: 13.6, y: 33.6, r: 90 }, { t: "legno", x: 12.4, y: 35.5, r: 0 }];
+const ARCHI = { lato: [-20, 105], tutto: [110, 430] }; // gradi; 0 = est, 90 = sud
+function SEDIE(g, D, n, mode) { // file concentriche sull'arco scelto, sedie rivolte alla giostra
+  const [d0, d1] = ARCHI[mode] || ARCHI.lato, a0 = d0 * Math.PI / 180, span = (d1 - d0) * Math.PI / 180, out = [];
+  for (let k = 0, left = n; left > 0 && k < 8; k++) {
+    const R = D / 2 + 0.65 + 0.75 * k, m = Math.min(left, Math.max(1, Math.floor(R * span / 0.8)));
+    for (let i = 0; i < m; i++) { const a = a0 + span * (i + 0.5) / m; out.push({ t: "sedia", x: Math.round((g.x + R * Math.cos(a)) * 100) / 100, y: Math.round((g.y + R * Math.sin(a)) * 100) / 100, r: Math.round(a * 180 / Math.PI - 90) }); }
+    left -= m;
+  }
+  return out;
+}
+const TRANS = [{ t: "trans", x: 5.4, y: 15.0, r: 90 }, { t: "trans", x: 7.0, y: 15.0, r: 90 }, { t: "trans", x: 5.4, y: 17.1, r: 90 }, { t: "trans", x: 7.0, y: 17.1, r: 90 }];
+function TAVOLI_DEF() { return JSON.parse(JSON.stringify(TAVOLI)); }
+const IMG = "../michelerio-cad.webp";
+const VEN = {
+  carmine: { kind: "rect", nome: "Chiostro del Carmine", lato: "ai bordi del prato",
+    note: "Misure di partenza stimate da satellite: correggile con quelle prese sul posto. Nord in alto, indicativo (il chiostro è ruotato di circa 25°).",
+    def: { W: 21, H: 13, D: 7.2, P: 4, g: { x: 10.5, y: 6.5, r: 0 }, ap: [{ s: 0, t: 0.5 }, { s: 1, t: 0.5 }, { s: 2, t: 0.5 }, { s: 3, t: 0.5 }], ob: [], pv: [], ppt: 3, nSed: 40 } },
+  michelerio: { kind: "img", nome: "Cortile del Michelerio", lato: "ai muri del cortile", W: 37.43, H: 41.25,
+    ext: { x0: -8.4, y0: -3.5, x1: 42.6, y1: 45.5 },
+    note: "Pianta dal CAD della pavimentazione, in scala. Le siepi occupano una fascia di circa 1 m nell'angolo interno di ogni aiuola. Se il centro della giostra è dentro un'aiuola, le quote vanno ai bordi dell'aiuola (siepi e vialetti); altrimenti ai muri del cortile. Via Carducci in alto, corso Alfieri in basso.",
+    quads: [
+      { n: "Aiuola nord-ovest", x0: 4.68, x1: 15.52, y0: 4.74, y1: 19.18 },
+      { n: "Aiuola nord-est", x0: 18.32, x1: 32.72, y0: 4.74, y1: 19.18 },
+      { n: "Aiuola sud-ovest", x0: 4.68, x1: 15.52, y0: 21.94, y1: 36.38 },
+      { n: "Aiuola sud-est", x0: 18.32, x1: 32.72, y0: 21.94, y1: 36.38 } ],
+    def: { D: 7.2, P: 4, g: { x: 9.08, y: 9.14, r: 0 }, ob: [],
+      pv: [{ t: "q5", x: 17.1, y: 20.55, r: 0 }, { t: "ott5", x: 9.8, y: 25.4, r: 0 }, { t: "ott5", x: 9.8, y: 33.0, r: 0 },
+           { t: "q2", x: 19.75, y: 39.4, r: 0 }, { t: "q2", x: 9.95, y: 29.2, r: 0 }].concat(TAVOLI_DEF(), JSON.parse(JSON.stringify(LEGNO)), SEDIE({ x: 9.08, y: 9.14 }, 7.2, 40, "lato"), JSON.parse(JSON.stringify(TRANS))), ppt: 3, nSed: 40, sedMode: "lato" } },
+};
+const KEY = "giostra-posizionamento-v3";
+const PV_KEYS = ["ott5", "q5", "tonda5", "q2", "r39", "cust", "q3", "tav", "legno", "sedia", "trans"];
+const ZONE = { vino: { n: "vino", c: "#8e2a45" }, cibo: { n: "cibo", c: "#3f7f3a" } };
+const clone = o => JSON.parse(JSON.stringify(o));
+let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !S.carmine || !S.michelerio) {
+  S = { v: "michelerio", carmine: clone(VEN.carmine.def), michelerio: clone(VEN.michelerio.def) };
+  try { const old = JSON.parse(localStorage.getItem("giostra-chiostro-carmine-v1")); if (old && old.g) S.carmine = old; } catch (e) {}
+}
+for (const k of ["carmine", "michelerio"]) { if (!Array.isArray(S[k].pv)) S[k].pv = clone(VEN[k].def.pv); S[k].pv.forEach(p => { if (p.t === "q3") p.t = "q2"; }); S[k].pv = S[k].pv.filter(p => PV_KEYS.includes(p.t)); }
+if (!S.tav1) { if (!S.michelerio.pv.some(p => p.t === "tav")) S.michelerio.pv = S.michelerio.pv.concat(TAVOLI_DEF()); S.tav1 = true; }
+if (!S.leg1) { if (!S.michelerio.pv.some(p => p.t === "legno")) S.michelerio.pv = S.michelerio.pv.concat(JSON.parse(JSON.stringify(LEGNO))); S.leg1 = true; }
+if (!S.sed1) { const m = S.michelerio; if (!m.pv.some(p => p.t === "sedia")) m.pv = m.pv.concat(SEDIE(m.g, m.D || 7.2, 40, "lato")); if (!m.pv.some(p => p.t === "trans")) m.pv = m.pv.concat(JSON.parse(JSON.stringify(TRANS))); S.sed1 = true; }
+if (!S.mv2) { const m = S.michelerio; m.g.x = 9.08; m.g.y = 9.14; m.sedMode = "lato"; m.pv = m.pv.filter(p => p.t !== "sedia" && p.t !== "trans").concat(SEDIE(m.g, m.D || 7.2, m.nSed || 40, "lato"), JSON.parse(JSON.stringify(TRANS))); S.mv2 = true; }
+for (const k of ["carmine", "michelerio"]) { if (!S[k].ppt) S[k].ppt = 3; if (!S[k].nSed) S[k].nSed = 40; if (!S[k].sedMode) S[k].sedMode = "lato"; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+S.v = "michelerio";
+const V = () => VEN[S.v], st = () => S[S.v];
+const dims = () => V().kind === "rect" ? [st().W, st().H] : [V().W, V().H];
+const LOG = 2.9, svg = document.getElementById("pl"), NS = "http://www.w3.org/2000/svg";
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+const f1 = v => v.toFixed(1).replace(".", ",");
+function apXY(a) { const [W, H] = dims(); return [[a.t * W, 0], [W, a.t * H], [a.t * W, H], [0, a.t * H]][a.s]; }
+
+function draw() {
+  const s = st(), v = V(), [W, H] = dims(), { D, P, g } = s, ink = getComputedStyle(document.body).color;
+  svg.innerHTML = "";
+  const kf = Math.min(v.kind === "img" ? 3.4 : 2.4, Math.max(1, 560 / (svg.clientWidth || 560)) * (v.kind === "img" ? 1.6 : 1));
+  const tx = (x, y, t, o = {}) => { const e = el("text", { x, y, "font-size": (o.s || 0.55) * kf, "text-anchor": o.a || "middle", fill: o.c || ink, "font-family": "Atkinson Hyperlegible, sans-serif", "font-weight": o.w || 400, "dominant-baseline": "middle", "paint-order": "stroke", stroke: o.halo || "none", "stroke-width": o.halo ? 0.12 * kf : 0 }); e.textContent = t; return e; };
+  if (v.kind === "rect") {
+    const m = LOG + 1.2;
+    svg.setAttribute("viewBox", `${-m} ${-m} ${W + 2 * m} ${H + 2 * m}`);
+    el("rect", { x: -LOG, y: -LOG, width: W + 2 * LOG, height: H + 2 * LOG, fill: "#d9d2c3", stroke: ink, "stroke-width": 0.06 });
+    for (let i = 0; i < Math.floor((W + 2 * LOG - 0.6) / 3.2); i++) for (const y of [-0.25, H + 0.25]) el("circle", { cx: -LOG + 1.6 + i * 3.2, cy: y, r: 0.22, fill: "#9b9383" });
+    el("rect", { x: 0, y: 0, width: W, height: H, fill: "#9cc28a", stroke: "#4e6e43", "stroke-width": 0.08 });
+    for (let x = 1; x < W; x++) el("line", { x1: x, y1: 0, x2: x, y2: H, stroke: "#fff", "stroke-opacity": x % 5 ? 0.18 : 0.45, "stroke-width": 0.03 });
+    for (let y = 1; y < H; y++) el("line", { x1: 0, y1: y, x2: W, y2: y, stroke: "#fff", "stroke-opacity": y % 5 ? 0.18 : 0.45, "stroke-width": 0.03 });
+    tx(W / 2, -LOG / 2 - 0.4, "Loggiato 2,90 m");
+    tx(W / 2, -m + 0.6, `Prato ${f1(W)} × ${f1(H)} m`, { w: 700, s: 0.7 });
+    s.ap.forEach((a, i) => {
+      const [x, y] = apXY(a), vert = a.s % 2 === 1, w = 0.85;
+      const r = el("rect", { x: vert ? x - 0.35 : x - w / 2, y: vert ? y - w / 2 : y - 0.35, width: vert ? 0.7 : w, height: vert ? w : 0.7, fill: "#f6f1e6", stroke: "#b8322a", "stroke-width": 0.08, rx: 0.1, style: "cursor:grab" });
+      r.dataset.drag = "ap" + i;
+      tx(a.s === 1 ? x + 1.1 : a.s === 3 ? x - 1.1 : x, a.s === 0 ? y - 1.0 : a.s === 2 ? y + 1.0 : y, "varco " + (i + 1), { s: 0.45, c: "#b8322a", w: 700 });
+    });
+  } else {
+    const e = v.ext;
+    svg.setAttribute("viewBox", `${e.x0} ${e.y0} ${e.x1 - e.x0} ${e.y1 - e.y0}`);
+    el("rect", { x: e.x0, y: e.y0, width: e.x1 - e.x0, height: e.y1 - e.y0, fill: "#fff" });
+    el("image", { href: IMG, x: e.x0, y: e.y0, width: e.x1 - e.x0, height: e.y1 - e.y0, preserveAspectRatio: "none" });
+    el("rect", { x: 0, y: 0, width: W, height: H, fill: "none", stroke: "#b8322a", "stroke-width": 0.12, "stroke-dasharray": "0.6 0.4" });
+    if (S.quote !== false) quoteCortile(v, ink, tx, kf);
+    // scala grafica 5 m
+    el("rect", { x: e.x0 + 1, y: e.y1 - 2.2, width: 5, height: 0.35, fill: ink });
+    tx(e.x0 + 3.5, e.y1 - 3.1, "5 m", { s: 0.6, w: 700, halo: "#fff" });
+  }
+  // ostacoli
+  s.ob.forEach((o, i) => {
+    const c = el("circle", { cx: o.x, cy: o.y, r: o.r, fill: "#3a3f46", "fill-opacity": 0.75, stroke: "#fff", "stroke-width": 0.06, style: "cursor:grab" });
+    c.dataset.drag = "ob" + i;
+    tx(o.x, o.y - o.r - 0.45 * kf, o.n, { s: 0.45, w: 700, halo: "#fff" });
+  });
+  // padiglioni
+  const gp = giostraPoly(s), polys = s.pv.map(p => xf(pvPoly(p), p)), clash = new Set();
+  polys.forEach((A, i) => { if (overlap(A, gp)) { clash.add("pv" + i); clash.add("g"); } polys.forEach((B, j) => { if (j > i && !(s.pv[i].t === "sedia" && s.pv[j].t === "sedia") && overlap(A, B)) { clash.add("pv" + i); clash.add("pv" + j); } }); });
+  const defs = el("defs", {});
+  s.pv.forEach((p, i) => { if (p.t !== "legno") return;
+    const pt = el("pattern", { id: "wd" + i, patternUnits: "userSpaceOnUse", width: 2, height: 0.3, patternTransform: `rotate(${p.r} ${p.x} ${p.y}) translate(${p.x - 1} ${p.y - 0.3})` }, defs);
+    el("rect", { width: 2, height: 0.3, fill: "#d2a46c" }, pt);
+    for (const [y, o, w] of [[0.03, 0.8, 0.03], [0.1, 0.55, 0.04], [0.165, 0.85, 0.025], [0.23, 0.6, 0.035], [0.285, 0.8, 0.02]]) el("path", { d: `M0 ${y} Q0.5 ${y - 0.02} 1 ${y} T2 ${y}`, stroke: "#6b3d18", "stroke-opacity": o, "stroke-width": w, fill: "none" }, pt);
+    el("ellipse", { cx: 1.35, cy: 0.16, rx: 0.07, ry: 0.025, fill: "none", stroke: "#7a4b22", "stroke-opacity": 0.5, "stroke-width": 0.01 }, pt);
+  });
+  s.pv.forEach((p, i) => {
+    const A = polys[i], id = "pv" + i, bad = clash.has(id), on = sel === id;
+    const e = el("polygon", { points: A.map(q => q.join(",")).join(" "), fill: bad ? "#f3c9c4" : (p.t === "sedia" ? "#efe9dc" : p.t === "trans" ? "#9aa1a8" : p.t === "legno" ? `url(#wd${i})` : p.t === "cust" ? p.c : p.t === "tav" ? ZONE[p.z].c : "#ffffff"), "fill-opacity": p.t === "legno" && !bad ? 1 : (p.t === "cust" || p.t === "tav") && !bad ? (p.t === "tav" ? 0.9 : 0.7) : 0.82, stroke: bad ? "#b8322a" : on ? "#1d1d1b" : "#5a5a5a", "stroke-width": on ? 0.16 : 0.09, style: "cursor:grab" });
+    e.dataset.drag = id;
+    if (PV[p.t].div) for (const d of PV[p.t].div) { const L = xf([[d, -1.5], [d, 1.5]], p); const l = el("line", { x1: L[0][0], y1: L[0][1], x2: L[1][0], y2: L[1][1], stroke: "#5a5a5a", "stroke-width": 0.05, "stroke-dasharray": "0.2 0.15" }); l.dataset.drag = id; }
+    if (p.t === "sedia") { const B = xf([[-0.2, 0.19], [0.2, 0.19]], p); const l = el("line", { x1: B[0][0], y1: B[0][1], x2: B[1][0], y2: B[1][1], stroke: bad ? "#b8322a" : "#3a3f46", "stroke-width": 0.08 }); l.dataset.drag = id; e.setAttribute("stroke-width", on ? 0.08 : 0.04); return; }
+    if (p.t === "trans") { for (const u of [-0.75, -0.25, 0.25, 0.75]) { const L = xf([[u, -0.1], [u, 0.1]], p); el("line", { x1: L[0][0], y1: L[0][1], x2: L[1][0], y2: L[1][1], stroke: "#4a5058", "stroke-width": 0.03 }).dataset.drag = id; } for (const u of [-0.85, 0.85]) { const F = xf([[u, -0.32], [u, 0.32]], p); el("line", { x1: F[0][0], y1: F[0][1], x2: F[1][0], y2: F[1][1], stroke: "#4a5058", "stroke-width": 0.06 }).dataset.drag = id; } e.setAttribute("stroke-width", on ? 0.08 : 0.04); return; }
+    const t = p.t === "legno" ? tx(p.x, p.y, pvName(s, i), { s: 0.22, w: 700, c: "#3b2410" }) : p.t === "tav" ? tx(p.x, p.y, pvName(s, i), { s: 0.26, w: 700, c: "#ffffff" }) : tx(p.x, p.y, pvName(s, i), { s: 0.42, w: 700, c: bad ? "#b8322a" : "#1d1d1b", halo: "#ffffff" }); t.dataset.drag = id; t.style.cursor = "grab";
+  });
+  // giostra
+  const G = el("g", { transform: `translate(${g.x} ${g.y}) rotate(${g.r})`, style: "cursor:grab" });
+  el("circle", { r: D / 2, fill: clash.has("g") ? "#f3c9c4" : "#efe5cc", "fill-opacity": 0.72, stroke: clash.has("g") ? "#b8322a" : sel === "g" ? "#1d1d1b" : "#8a7a55", "stroke-width": sel === "g" ? 0.14 : 0.08 }, G);
+  el("polygon", { points: Array.from({ length: 6 }, (_, i) => `${(3.5 * Math.cos(i * Math.PI / 3)).toFixed(3)},${(3.5 * Math.sin(i * Math.PI / 3)).toFixed(3)}`).join(" "), fill: "#ece6d8", "fill-opacity": 0.92, stroke: "#b8322a", "stroke-width": 0.1 }, G);
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; el("line", { x1: 0, y1: 0, x2: 3.5 * Math.cos(a), y2: 3.5 * Math.sin(a), stroke: "#b8322a", "stroke-width": 0.04, "stroke-opacity": 0.6 }, G); el("circle", { cx: 3.35 * Math.cos(a), cy: 3.35 * Math.sin(a), r: 0.09, fill: "#b8322a" }, G); }
+  el("rect", { x: -P / 2, y: -P / 2, width: P, height: P, fill: "none", stroke: "#7a5a2a", "stroke-width": 0.08, "stroke-dasharray": "0.3 0.18" }, G);
+  el("circle", { r: 0.6, fill: "#59616b", stroke: "#fff", "stroke-width": 0.05 }, G);
+  G.querySelectorAll("*").forEach(n => n.dataset.drag = "g"); G.dataset.drag = "g";
+  tx(g.x, g.y - 1.3, "Giostra", { w: 700, s: 0.55, c: "#1d1d1b" });
+  
+  // quote
+  const R = D / 2, Q = (v.quads || []).find(q => g.x > q.x0 && g.x < q.x1 && g.y > q.y0 && g.y < q.y1);
+  const B = Q ? { x0: Q.x0, x1: Q.x1, y0: Q.y0, y1: Q.y1 } : { x0: 0, x1: W, y0: 0, y1: H };
+  const dN = g.y - R - B.y0, dS = B.y1 - g.y - R, dO = g.x - R - B.x0, dE = B.x1 - g.x - R;
+  const q = (x1, y1, x2, y2, val, lx, ly) => { const col = val >= 1 ? "#1d1d1b" : "#b8322a"; el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 0.06, "stroke-dasharray": "0.2 0.12" }); tx(lx, ly, f1(val) + " m", { s: 0.5, c: col, w: 700, halo: "#ffffff" }); };
+  q(g.x, B.y0, g.x, g.y - R, dN, g.x + 0.9 * kf, (g.y - R + B.y0) / 2);
+  q(g.x, g.y + R, g.x, B.y1, dS, g.x + 0.9 * kf, (g.y + R + B.y1) / 2);
+  q(B.x0, g.y, g.x - R, g.y, dO, (g.x - R + B.x0) / 2, g.y - 0.45 * kf);
+  q(g.x + R, g.y, B.x1, g.y, dE, (g.x + R + B.x1) / 2, g.y - 0.45 * kf);
+  // lettura
+  const min = Math.min(dN, dS, dO, dE), cen = Math.hypot(g.x - W / 2, g.y - H / 2), ca = Math.cos(-g.r * Math.PI / 180), sa = Math.sin(-g.r * Math.PI / 180);
+  const sotto = s.ob.filter(o => Math.abs((o.x - g.x) * ca - (o.y - g.y) * sa) < P / 2 + o.r && Math.abs((o.x - g.x) * sa + (o.y - g.y) * ca) < P / 2 + o.r);
+  const vicini = s.ob.filter(o => Math.hypot(o.x - g.x, o.y - g.y) < R + o.r);
+  document.getElementById("rd").innerHTML =
+    `<div><span>Centro ralla (da ovest / da nord)</span><b>${f1(g.x)} / ${f1(g.y)} m</b></div>` +
+
+    (clash.size ? `<div class="ko"><span>Si sovrappongono</span><b>${[...new Set([...clash].map(k => { if (k === "g") return "Giostra"; const p = s.pv[+k.slice(2)]; return p.t === "sedia" ? "alcune sedie" : pvName(s, +k.slice(2)); }))].join(", ")}</b></div>` : "") +
+    `<div><span>Selezionato</span><b>${sel === "g" ? "Giostra" : sel.startsWith("pv") && s.pv[+sel.slice(2)] ? pvN(s.pv[+sel.slice(2)]) : "Giostra"}</b></div>` +
+    (sotto.length ? `<div class="ko"><span>Sotto la pedana</span><b>${sotto.map(o => o.n).join(", ")}</b></div>` : "") +
+    (!sotto.length && vicini.length ? `<div><span>Sotto il telo</span><b>${vicini.map(o => o.n).join(", ")}</b></div>` : "");
+  document.getElementById("obsList").innerHTML = s.ob.length ? s.ob.map((o, i) => `<button class="c" data-del="${i}" style="min-height:36px;font-size:14px">Togli «${o.n}»</button>`).join(" ") : (v.kind === "rect" ? "Aggiungi pozzo, tombini, alberi o fari come ostacoli e trascinali dove sono." : "Aggiungi tombini, fari, siepi o altro come ostacoli e trascinali dove sono.");
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { s.ob.splice(+b.dataset.del, 1); save(); draw(); });
+  const nV = s.pv.filter(p => p.t === "tav" && p.z === "vino").length, nC = s.pv.filter(p => p.t === "tav" && p.z === "cibo").length, ppt = s.ppt || 3, tot = (nV + nC) * ppt;
+  const nL = s.pv.filter(p => p.t === "legno").length;
+  const row = (k, nm, c, n, out) => `<div class="pr"><span class="nm"><i class="sw" style="background:${c}"></i>${nm}</span><span class="st"><button class="c" data-pm="${k}" data-d="-1" aria-label="Togli un tavolo ${nm}">−</button><b>${n}</b><button class="c" data-pm="${k}" data-d="1" aria-label="Aggiungi un tavolo ${nm}">+</button></span><span class="out">${out}</span></div>`;
+  document.getElementById("prod").innerHTML =
+    row("vino", "Vino", ZONE.vino.c, nV, `<b>${nV * ppt}</b>produttori`) +
+    row("cibo", "Cibo", ZONE.cibo.c, nC, `<b>${nC * ppt}</b>produttori`) +
+    `<div class="pr tot"><span class="nm">Totale</span><span class="st"><b>${nV + nC}</b>tavoli da 3 m</span><span class="out"><b>${tot}</b>posti</span></div>` +
+    `<div class="goal ${tot >= 30 ? "" : "ko"}">${tot >= 30 ? `Obiettivo 30–35 produttori coperto${tot > 35 ? ` · avanzano ${tot - 35} posti` : ""}` : `Mancano ${30 - tot} posti per arrivare a 30 produttori`}</div>` +
+    row("legno", "Legno", "#c3925a", nL, `tavoli 2 × 0,6 m`);
+  document.getElementById("iPPT").value = ppt;
+  const nS = s.pv.filter(p => p.t === "sedia").length, nT = s.pv.filter(p => p.t === "trans").length;
+  document.getElementById("sedCnt").innerHTML = `<div><span>Sedie</span><b>${nS}</b></div><div><span>Transenne da 2 m</span><b>${nT}</b></div>`;
+  if (document.activeElement !== document.getElementById("iSed")) document.getElementById("iSed").value = s.nSed || 40;
+  document.getElementById("iSedM").value = s.sedMode || "lato";
+  const rows = s.pv.map((p, i) => [p, i]).filter(([p]) => !["tav", "legno", "sedia", "trans"].includes(p.t));
+  document.getElementById("pvList").innerHTML = rows.length ? rows.map(([p, i]) => `<div class="pvr${sel === "pv" + i ? " on" : ""}${clash.has("pv" + i) ? " ko" : ""}"><button class="c sm" data-sel="${i}">${p.t === "cust" ? `<i class="sw" style="background:${p.c}"></i>` : ""}${pvName(s, i)}</button><span>${p.t === "cust" ? f1(p.w) + " × " + f1(p.d) + " m · " : ""}${f1(p.x)} / ${f1(p.y)} m · ${Math.round(p.r)}°</span><button class="c sm" data-pdel="${i}" aria-label="Togli ${pvName(s, i)}">Togli</button></div>`).join("") : `<p class="obs">Nessun padiglione o blocco: aggiungili qui sopra.</p>`;
+  document.querySelectorAll("[data-sel]").forEach(b => b.onclick = () => { sel = "pv" + b.dataset.sel; draw(); });
+  const cs = sel.startsWith("pv") && s.pv[+sel.slice(2)] && s.pv[+sel.slice(2)].t === "cust" ? s.pv[+sel.slice(2)] : null;
+  document.getElementById("cSave").hidden = !cs;
+  if (cs && lastCust !== cs) { document.getElementById("cN").value = cs.n; document.getElementById("cW").value = cs.w; document.getElementById("cD").value = cs.d; document.getElementById("cC").value = cs.c; }
+  lastCust = cs;
+  document.querySelectorAll("[data-pdel]").forEach(b => b.onclick = () => { s.pv.splice(+b.dataset.pdel, 1); sel = "g"; save(); draw(); });
+  const rect = v.kind === "rect";
+  document.getElementById("fW").hidden = !rect; document.getElementById("fH").hidden = !rect;
+  for (const [id, k] of [["iW", "W"], ["iH", "H"], ["iD", "D"], ["iP", "P"]]) { const inp = document.getElementById(id); if (document.activeElement !== inp && s[k] != null) inp.value = s[k]; }
+  document.getElementById("vNote").textContent = v.note;
+  document.getElementById("venue").value = S.v;
+  const bq = document.getElementById("bQuote"); bq.hidden = v.kind !== "img"; bq.setAttribute("aria-pressed", S.quote !== false);
+}
+// padiglioni: catalogo (metri); poligoni nel sistema locale, prima della rotazione
+const OTT_R = 2.5 / Math.cos(Math.PI / 8);
+const PV = {
+  ott5: { n: "Gazebo ottagonale 5 m", s: "Ott. 5 m", poly: () => Array.from({ length: 8 }, (_, i) => [OTT_R * Math.cos(Math.PI / 8 + i * Math.PI / 4), OTT_R * Math.sin(Math.PI / 8 + i * Math.PI / 4)]) },
+  q5: { n: "Gazebo quadrato 5 × 5 m", s: "5 × 5", poly: () => [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]] },
+  tonda5: { n: "Tenda rotonda Ø 5 m", s: "Tonda 5 m", poly: () => Array.from({ length: 28 }, (_, i) => [2.5 * Math.cos(i * 2 * Math.PI / 28), 2.5 * Math.sin(i * 2 * Math.PI / 28)]) },
+  q2: { n: "Gazebo quadrato 2 × 2 m", s: "2 × 2", poly: () => [[-1, -1], [1, -1], [1, 1], [-1, 1]] },
+  sedia: { n: "Sedia", s: "Sedia", poly: () => [[-0.225, -0.225], [0.225, -0.225], [0.225, 0.225], [-0.225, 0.225]] },
+  trans: { n: "Transenna 2 m", s: "Transenna", poly: () => [[-1, -0.1], [1, -0.1], [1, 0.1], [-1, 0.1]] },
+  legno: { n: "Tavolo in legno 2 × 0,6 m", s: "Legno", poly: () => [[-1, -0.3], [1, -0.3], [1, 0.3], [-1, 0.3]] },
+  tav: { n: "Tavolo 3 m", s: "Tavolo", poly: () => [[-1.5, -0.4], [1.5, -0.4], [1.5, 0.4], [-1.5, 0.4]] },
+  cust: { n: "Blocco", s: "Blocco", poly: p => [[-p.w / 2, -p.d / 2], [p.w / 2, -p.d / 2], [p.w / 2, p.d / 2], [-p.w / 2, p.d / 2]] },
+  r39: { n: "Tenda rettangolare 3 × 9 m", s: "3 × 9", poly: () => [[-4.5, -1.5], [4.5, -1.5], [4.5, 1.5], [-4.5, 1.5]], div: [-1.5, 1.5] },
+};
+const pvPoly = p => PV[p.t].poly(p);
+const pvN = p => p.t === "sedia" ? "Sedia" : p.t === "trans" ? "Transenna 2 m" : p.t === "legno" ? "Tavolo in legno 2 × 0,6 m" : p.t === "tav" ? `Tavolo ${ZONE[p.z].n} 3 m` : p.t === "cust" ? `${p.n} (${f1(p.w)} × ${f1(p.d)} m)` : PV[p.t].n;
+const xf = (p, o) => { const c = Math.cos(o.r * Math.PI / 180), s = Math.sin(o.r * Math.PI / 180); return p.map(([x, y]) => [o.x + x * c - y * s, o.y + x * s + y * c]); };
+const giostraPoly = s => Array.from({ length: 32 }, (_, i) => [s.g.x + s.D / 2 * Math.cos(i * Math.PI / 16), s.g.y + s.D / 2 * Math.sin(i * Math.PI / 16)]);
+function overlap(A, B) { // SAT, poligoni convessi
+  for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
+    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length], nx = y2 - y1, ny = x1 - x2;
+    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+    for (const [x, y] of A) { const d = x * nx + y * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+    for (const [x, y] of B) { const d = x * nx + y * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+    if (a1 <= b0 + 1e-6 || b1 <= a0 + 1e-6) return false;
+  }
+  return true;
+}
+const pvName = (s, i) => { const p = s.pv[i]; if (p.t === "cust") return p.n; if (p.t === "legno") { const same = s.pv.filter(q => q.t === "legno"); return "L" + (same.indexOf(p) + 1); }
+  if (p.t === "sedia" || p.t === "trans") { const same = s.pv.filter(q => q.t === p.t); return (p.t === "sedia" ? "Sedia " : "Transenna ") + (same.indexOf(p) + 1); }
+  if (p.t === "tav") { const same = s.pv.filter(q => q.t === "tav" && q.z === p.z); return (p.z === "vino" ? "V" : "C") + (same.indexOf(p) + 1); } const same = s.pv.filter(q => q.t === p.t); return PV[p.t].s + (same.length > 1 ? " · " + (same.indexOf(p) + 1) : ""); };
+let sel = "g", lastCust = null;
+// quote del cortile del Michelerio (misurate sulla pianta CAD)
+function quoteCortile(v, ink, tx, kf) {
+  const C = "#1f4e79", W = v.W, H = v.H, lw = 0.07;
+  const dl = (x1, y1, x2, y2, t, lx, ly, rot) => {
+    el("line", { x1, y1, x2, y2, stroke: C, "stroke-width": lw });
+    const tk = (x, y) => el("line", { x1: x - 0.35, y1: y + 0.35, x2: x + 0.35, y2: y - 0.35, stroke: C, "stroke-width": lw * 1.6 });
+    tk(x1, y1); tk(x2, y2);
+    const e = tx(lx, ly, t, { s: 0.42, c: C, w: 700, halo: "#ffffff" }); if (rot) e.setAttribute("transform", `rotate(-90 ${lx} ${ly})`);
+  };
+  dl(0, -2.0, W, -2.0, "37,43 m", W / 2, -2.75);
+  dl(-2.2, 0, -2.2, H, "41,25 m", -3.0, H / 2, true);
+  for (const q of v.quads) {
+    el("rect", { x: q.x0, y: q.y0, width: q.x1 - q.x0, height: q.y1 - q.y0, fill: "none", stroke: C, "stroke-width": lw, "stroke-dasharray": "0.35 0.2" });
+    tx(q.x0 + 0.4, q.y1 - 0.75 * kf, `${f1(q.x1 - q.x0)} × ${f1(q.y1 - q.y0)} m`, { s: 0.42, c: C, w: 700, halo: "#ffffff", a: "start" });
+  }
+  const q0 = v.quads[0], q3 = v.quads[3];
+  const r = x => f1(x);
+  dl(0, 17.5, q0.x0, 17.5, r(q0.x0), q0.x0 / 2, 16.6);
+  dl(q3.x1, 17.5, W, 17.5, r(W - q3.x1), (q3.x1 + W) / 2, 16.6);
+  dl(13.5, 0, 13.5, q0.y0, r(q0.y0), 14.6, q0.y0 / 2);
+  dl(13.5, q3.y1, 13.5, H, r(H - q3.y1), 14.6, (q3.y1 + H) / 2);
+  dl(0, 38.9, 3.4, 38.9, "portico 3,4", 1.7, 38.0);
+  dl(q0.x1, 35.0, v.quads[1].x0, 35.0, r(v.quads[1].x0 - q0.x1), (q0.x1 + v.quads[1].x0) / 2, 34.1);
+  dl(30.5, q0.y1, 30.5, q3.y0, r(q3.y0 - q0.y1), 31.6, (q0.y1 + q3.y0) / 2);
+}
+// trascinamento
+let drag = null;
+const toM = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener("pointerdown", e => {
+  const k = e.target.dataset && e.target.dataset.drag; if (!k) return;
+  const p = toM(e), s = st(); svg.setPointerCapture(e.pointerId);
+  sel = k === "g" || k.startsWith("pv") ? k : sel;
+  if (k === "g") drag = { k, dx: p.x - s.g.x, dy: p.y - s.g.y };
+  else if (k.startsWith("pv")) { const o = s.pv[+k.slice(2)]; drag = { k, dx: p.x - o.x, dy: p.y - o.y }; }
+  else if (k.startsWith("ob")) { const o = s.ob[+k.slice(2)]; drag = { k, dx: p.x - o.x, dy: p.y - o.y }; }
+  else drag = { k };
+  e.preventDefault();
+});
+svg.addEventListener("pointermove", e => {
+  if (!drag) return; const p = toM(e), s = st(), [W, H] = dims(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), r1 = v => Math.round(v * 10) / 10;
+  if (drag.k === "g") { s.g.x = r1(cl(p.x - drag.dx, -3, W + 3)); s.g.y = r1(cl(p.y - drag.dy, -3, H + 3)); }
+  else if (drag.k.startsWith("ob") || drag.k.startsWith("pv")) { const o = s[drag.k.slice(0, 2)][+drag.k.slice(2)]; o.x = r1(p.x - drag.dx); o.y = r1(p.y - drag.dy); }
+  else { const a = s.ap[+drag.k.slice(2)], d = [Math.abs(p.y), Math.abs(W - p.x), Math.abs(H - p.y), Math.abs(p.x)]; a.s = d.indexOf(Math.min(...d)); a.t = cl(a.s % 2 ? p.y / H : p.x / W, 0.03, 0.97); }
+  draw();
+});
+const end = () => { if (drag) { drag = null; save(); draw(); } };
+svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+for (const [id, k] of [["iW", "W"], ["iH", "H"], ["iD", "D"], ["iP", "P"]]) document.getElementById(id).addEventListener("input", e => { const v = parseFloat(String(e.target.value).replace(",", ".")); if (v > 0) { st()[k] = v; save(); draw(); } });
+document.getElementById("venue").addEventListener("change", e => { S.v = e.target.value; sel = "g"; save(); draw(); });
+document.getElementById("bCen").onclick = () => { const [W, H] = dims(); st().g.x = W / 2; st().g.y = H / 2; save(); draw(); };
+document.getElementById("bRot").onclick = () => { const s = st(), o = sel.startsWith("pv") && s.pv[+sel.slice(2)] ? s.pv[+sel.slice(2)] : s.g; o.r = (o.r + 15) % 360; save(); draw(); };
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { const s = st(), [W, H] = dims(); s.pv.push({ t: b.dataset.add, x: Math.round(W / 2 * 10) / 10, y: Math.round(H / 2 * 10) / 10, r: 0 }); sel = "pv" + (s.pv.length - 1); save(); draw(); });
+document.getElementById("bObs").onclick = () => { const s = st(), n = ["Ostacolo 1", "Ostacolo 2", "Ostacolo 3", "Ostacolo 4", "Ostacolo 5"][Math.min(s.ob.length, 4)], [W, H] = dims(); const nm = V().kind === "rect" && !s.ob.length ? "Pozzo" : n; s.ob.push({ n: nm, x: Math.min(W - 1, 2 + s.ob.length), y: 2, r: nm === "Pozzo" ? 0.7 : 0.4 }); save(); draw(); };
+document.getElementById("bQuote").onclick = () => { S.quote = S.quote === false; save(); draw(); };
+const cVals = () => { const n = document.getElementById("cN").value.trim() || "Blocco", w = parseFloat(String(document.getElementById("cW").value).replace(",", ".")), d = parseFloat(String(document.getElementById("cD").value).replace(",", ".")), c = document.getElementById("cC").value; return w > 0 && d > 0 ? { n, w, d, c } : null; };
+document.getElementById("cForm").addEventListener("submit", e => { e.preventDefault(); const v = cVals(); if (!v) return; const s = st(), [W, H] = dims(); s.pv.push({ t: "cust", ...v, x: Math.round(W / 2 * 10) / 10, y: Math.round(H / 2 * 10) / 10, r: 0 }); sel = "pv" + (s.pv.length - 1); save(); draw(); });
+document.getElementById("cSave").onclick = () => { const v = cVals(), s = st(), p = s.pv[+sel.slice(2)]; if (!v || !p || p.t !== "cust") return; Object.assign(p, v); save(); draw(); };
+document.querySelectorAll("[data-tav]").forEach(b => b.onclick = () => { const s = st(), [W, H] = dims(); s.pv.push({ t: "tav", z: b.dataset.tav, x: Math.round(W / 2 * 10) / 10, y: Math.round(H / 2 * 10) / 10, r: 0 }); sel = "pv" + (s.pv.length - 1); save(); draw(); });
+document.querySelectorAll("[data-tavdel]").forEach(b => b.onclick = () => { const s = st(); for (let i = s.pv.length - 1; i >= 0; i--) if (s.pv[i].t === "tav" && s.pv[i].z === b.dataset.tavdel) { s.pv.splice(i, 1); break; } sel = "g"; save(); draw(); });
+document.getElementById("prod").addEventListener("click", e => { const b = e.target.closest("[data-pm]"); if (!b) return; const s = st(), k = b.dataset.pm, [W, H] = dims();
+  if (b.dataset.d === "1") { s.pv.push(k === "legno" ? { t: "legno", x: Math.round(W / 2 * 10) / 10, y: Math.round(H / 2 * 10) / 10, r: 0 } : { t: "tav", z: k, x: Math.round(W / 2 * 10) / 10, y: Math.round(H / 2 * 10) / 10, r: 0 }); sel = "pv" + (s.pv.length - 1); }
+  else { for (let i = s.pv.length - 1; i >= 0; i--) { const p = s.pv[i]; if (k === "legno" ? p.t === "legno" : p.t === "tav" && p.z === k) { s.pv.splice(i, 1); break; } } sel = "g"; }
+  save(); draw(); });
+if (false) document.querySelector("[data-leg]").onclick = () => { const s = st(), [W, H] = dims(); s.pv.push({ t: "legno", x: Math.round(W / 2 * 10) / 10, y: Math.round(H / 2 * 10) / 10, r: 0 }); sel = "pv" + (s.pv.length - 1); save(); draw(); };
+if (false) document.querySelector("[data-legdel]").onclick = () => { const s = st(); for (let i = s.pv.length - 1; i >= 0; i--) if (s.pv[i].t === "legno") { s.pv.splice(i, 1); break; } sel = "g"; save(); draw(); };
+document.getElementById("bSed").onclick = () => { const s = st(), n = Math.max(0, parseInt(document.getElementById("iSed").value, 10) || 0); s.nSed = n; s.sedMode = document.getElementById("iSedM").value; s.pv = s.pv.filter(p => p.t !== "sedia").concat(SEDIE(s.g, s.D, n, s.sedMode)); sel = "g"; save(); draw(); };
+document.querySelectorAll("[data-one]").forEach(b => b.onclick = () => { const s = st(), [W, H] = dims(); s.pv.push({ t: b.dataset.one, x: Math.round(W / 2 * 10) / 10, y: Math.round(H / 2 * 10) / 10, r: 0 }); sel = "pv" + (s.pv.length - 1); save(); draw(); });
+document.querySelectorAll("[data-del1]").forEach(b => b.onclick = () => { const s = st(), t = b.dataset.del1; let i = sel.startsWith("pv") && s.pv[+sel.slice(2)] && s.pv[+sel.slice(2)].t === t ? +sel.slice(2) : -1; if (i < 0) for (let j = s.pv.length - 1; j >= 0; j--) if (s.pv[j].t === t) { i = j; break; } if (i >= 0) s.pv.splice(i, 1); sel = "g"; save(); draw(); });
+document.getElementById("iPPT").addEventListener("input", e => { const v = parseInt(e.target.value, 10); if (v > 0) { st().ppt = v; save(); draw(); } });
+document.getElementById("bReset").onclick = () => { S[S.v] = clone(V().def); sel = "g"; save(); draw(); };
+document.getElementById("bCopy").onclick = async () => {
+  const s = st(), [W, H] = dims(), R = s.D / 2, g = s.g;
+  const Q = (V().quads || []).find(q => g.x > q.x0 && g.x < q.x1 && g.y > q.y0 && g.y < q.y1), B = Q || { x0: 0, x1: W, y0: 0, y1: H };
+  const t = `${V().nome} — ${V().kind === "rect" ? "prato" : "cortile"} ${f1(W)} × ${f1(H)} m. Giostra (telo Ø ${f1(s.D)} m): centro ralla a ${f1(g.x)} m dal lato ovest e ${f1(g.y)} m dal lato nord${Q ? `, dentro l'${Q.n.toLowerCase()} (${f1(Q.x1 - Q.x0)} × ${f1(Q.y1 - Q.y0)} m)` : ""}; spazio attorno al telo${Q ? " fino ai bordi dell'aiuola" : ""} N ${f1(g.y - R - B.y0)} · S ${f1(B.y1 - g.y - R)} · O ${f1(g.x - R - B.x0)} · E ${f1(B.x1 - g.x - R)} m.`;
+  const nV = s.pv.filter(p => p.t === "tav" && p.z === "vino").length, nC = s.pv.filter(p => p.t === "tav" && p.z === "cibo").length;
+  const nL = s.pv.filter(p => p.t === "legno").length;
+  const t2 = t + (nV + nC ? ` Tavoli da 3 m: ${nV} vino e ${nC} cibo, ${(nV + nC) * (s.ppt || 3)} posti produttore.` : "") + (nL ? ` Tavoli in legno 2 × 0,6 m: ${nL}.` : "") + (s.pv.some(p => p.t === "sedia") ? ` Sedie: ${s.pv.filter(p => p.t === "sedia").length}.` : "") + (s.pv.some(p => p.t === "trans") ? ` Transenne da 2 m: ${s.pv.filter(p => p.t === "trans").length}.` : "") + (s.pv.some(p => !["tav", "legno", "sedia", "trans"].includes(p.t)) ? " Padiglioni: " + s.pv.filter(p => !["tav", "legno", "sedia", "trans"].includes(p.t)).map((p, i) => `${pvN(p)} a ${f1(p.x)} / ${f1(p.y)} m${p.r ? ", ruotato " + Math.round(p.r) + "°" : ""}`).join("; ") + "." : "");
+  const b = document.getElementById("bCopy");
+  try { await navigator.clipboard.writeText(t2); b.textContent = "Copiato"; } catch (e) { b.textContent = "Copia non riuscita"; }
+  setTimeout(() => b.textContent = "Copia misure", 1600);
+};
+{ const f = document.getElementById("pfig"), b = document.getElementById("bFs");
+  b.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await f.requestFullscreen(); } catch (e) { b.textContent = "Non disponibile qui"; setTimeout(() => b.textContent = "Schermo intero", 1800); } };
+  document.addEventListener("fullscreenchange", () => { b.textContent = document.fullscreenElement ? "Esci" : "Schermo intero"; draw(); }); }
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+new ResizeObserver(() => { if (!drag) draw(); }).observe(svg);
+draw();
+}
+</script>
+</body>
+</html>
