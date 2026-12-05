@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-04T06:31+00:00",
+ "aggiornato": "2026-12-05T06:36+00:00",
  "bandi": [
   {
    "id": "B-0003",
@@ -146,22 +146,6 @@
    "stato": "Aperto"
   },
   {
-   "id": "B-0015",
-   "inserito": "2026-11-23",
-   "titolo": "Erase Indifference Challenge 2026",
-   "ente": "Auschwitz Pledge Foundation",
-   "fonte": "Fondazione",
-   "categoria": "Sociale",
-   "scadenza": "2026-12-04",
-   "vinaccia": "Da verificare: le organizzazioni senza scopo di lucro di qualsiasi Paese possono candidarsi, senza requisiti di fatturato, anni o dipendenti indicati. Serve però un'iniziativa già realizzata (avviata da dicembre 2023) contro discriminazioni e indifferenza, con risultati documentabili: va verificato se le attività di inclusione e accessibilità di Indisciplinato rientrano. Domanda online in inglese.",
-   "ammissibili": "Organizzazioni senza scopo di lucro, enti pubblici e imprese (iniziative di responsabilità sociale) registrati in qualsiasi Paese.",
-   "destinatari": "Persone e comunità coinvolte da iniziative contro discriminazione, razzismo, antisemitismo e indifferenza, già sperimentate e con impatto dimostrabile.",
-   "budget": "Premio, non contributo a spese: 90.000 € in tutto, 1 premio da 20.000 € e 7 da 10.000 €. Vincitori annunciati il 28/02/2027.",
-   "spese": "Vedi bando (è un riconoscimento per iniziative già realizzate).",
-   "link": "https://www.eraseindifference.org/challenge/",
-   "stato": "Aperto"
-  },
-  {
    "id": "B-0016",
    "inserito": "2026-11-23",
    "titolo": "Nave Italia – preselezione dei progetti da realizzare nel 2027",
@@ -271,6 +255,22 @@
    "budget": "Dotazione nazionale 18,665 milioni € per KA122 e KA121 insieme. Contributi a costi unitari secondo la Guida al programma 2027; nessun cofinanziamento fisso indicato.",
    "spese": "Vedi bando (Guida al programma Erasmus+ 2027: viaggio, supporto organizzativo, supporto individuale, inclusione, visite preparatorie).",
    "link": "https://www.erasmusplus.it/educazione_adulti/mobilita/",
+   "stato": "Aperto"
+  },
+  {
+   "id": "B-0024",
+   "inserito": "2026-12-05",
+   "titolo": "Bando Italia Patria della Bellezza 2027 – Welfare culturale e storie di comunità (7ª edizione)",
+   "ente": "Fondazione Italia Patria della Bellezza ETS",
+   "fonte": "Fondazione",
+   "categoria": "Sociale",
+   "scadenza": "2027-02-04",
+   "vinaccia": "Da verificare: il bando è aperto ad associazioni e centri culturali di tutta Italia con progetti che coinvolgono le comunità attraverso la cultura, quindi Indisciplinato (fiera accessibile, paesaggio, vino naturale) è in tema. Le forme giuridiche ammesse e gli altri requisiti formali non risultano dalle fonti consultate: controllare nel regolamento su patriadellabellezza.it/bando. Solo 2 contributi in denaro a livello nazionale, quindi alta concorrenza.",
+   "ammissibili": "Enti museali, borghi storici, archivi, teatri, parchi archeologici, associazioni e centri culturali di tutta Italia (forme giuridiche: vedi regolamento).",
+   "destinatari": "Comunità locali coinvolte in progetti di welfare culturale e di racconto del territorio; nuovi pubblici da attrarre con la comunicazione.",
+   "budget": "2 contributi da 20.000 € (40.000 € in tutto), più adozioni pro bono da agenzie di comunicazione, Premio speciale EssilorLuxottica Eyes on Art e menzione Bell'Italia. Cofinanziamento: vedi bando.",
+   "spese": "Vedi bando. Oltre al contributo, servizi gratuiti di comunicazione: strategia, branding, ufficio stampa, social, segnaletica.",
+   "link": "https://www.patriadellabellezza.it/bando",
    "stato": "Aperto"
   }
  ]
