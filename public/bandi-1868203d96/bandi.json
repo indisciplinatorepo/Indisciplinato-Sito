@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-05T06:36+00:00",
+ "aggiornato": "2026-12-06T06:38+00:00",
  "bandi": [
   {
    "id": "B-0003",
@@ -271,6 +271,22 @@
    "budget": "2 contributi da 20.000 € (40.000 € in tutto), più adozioni pro bono da agenzie di comunicazione, Premio speciale EssilorLuxottica Eyes on Art e menzione Bell'Italia. Cofinanziamento: vedi bando.",
    "spese": "Vedi bando. Oltre al contributo, servizi gratuiti di comunicazione: strategia, branding, ufficio stampa, social, segnaletica.",
    "link": "https://www.patriadellabellezza.it/bando",
+   "stato": "Aperto"
+  },
+  {
+   "id": "B-0025",
+   "inserito": "2026-12-06",
+   "titolo": "Erasmus+ 2027 – KA210 Partenariati su scala ridotta (educazione degli adulti, gioventù)",
+   "ente": "Commissione europea – Agenzie nazionali Erasmus+ (INDIRE, Agenzia Italiana per la Gioventù)",
+   "fonte": "Fondazione",
+   "categoria": "Sociale",
+   "scadenza": "2027-03-09",
+   "vinaccia": "Da verificare: è l'azione europea pensata per piccole organizzazioni e per chi non ha mai partecipato a Erasmus+, e un'associazione con sede in Italia può essere coordinatrice, quindi la forma di Vinaccia va bene. Serve però almeno un'organizzazione partner di un altro paese del programma e un progetto nel settore educazione degli adulti o gioventù (es. scambio di pratiche su vino naturale, agricoltura sostenibile, paesaggio, accessibilità degli eventi). Vinaccia oggi non risulta avere partner esteri né esperienza di progetti europei. Domanda in inglese o italiano entro le 12 (ora di Bruxelles) del 09/03/2027.",
+   "ammissibili": "Qualsiasi organizzazione pubblica o privata con sede in un paese del programma Erasmus+, attiva in istruzione, formazione, gioventù, sport o altri ambiti socioeconomici (anche associazioni e ETS). Minimo due organizzazioni di due paesi diversi; la candidatura si presenta all'Agenzia nazionale del coordinatore.",
+   "destinatari": "Organizzazioni partecipanti, discenti adulti, giovani e animatori/formatori coinvolti nelle attività di cooperazione; priorità a inclusione, ambiente, partecipazione civica e digitale.",
+   "budget": "Contributo forfettario: nella Guida al programma degli anni scorsi 30.000 € o 60.000 € per progetto (da confermare nella Guida 2027). Durata 6-24 mesi. Nessun cofinanziamento fisso indicato. Dotazione nazionale: vedi bando.",
+   "spese": "Somma forfettaria a copertura di tutte le attività del progetto (gestione, incontri, attività locali e transnazionali, prodotti). Vedi Guida al programma Erasmus+ 2027, parte B, Azione chiave 2.",
+   "link": "https://erasmus-plus.ec.europa.eu/it/programme-guide/part-b/key-action-2/partnerships-for-cooperation",
    "stato": "Aperto"
   }
  ]
