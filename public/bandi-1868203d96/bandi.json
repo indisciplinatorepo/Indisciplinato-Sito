@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-06T06:38+00:00",
+ "aggiornato": "2026-12-07T06:38+00:00",
  "bandi": [
   {
    "id": "B-0003",
@@ -287,6 +287,22 @@
    "budget": "Contributo forfettario: nella Guida al programma degli anni scorsi 30.000 € o 60.000 € per progetto (da confermare nella Guida 2027). Durata 6-24 mesi. Nessun cofinanziamento fisso indicato. Dotazione nazionale: vedi bando.",
    "spese": "Somma forfettaria a copertura di tutte le attività del progetto (gestione, incontri, attività locali e transnazionali, prodotti). Vedi Guida al programma Erasmus+ 2027, parte B, Azione chiave 2.",
    "link": "https://erasmus-plus.ec.europa.eu/it/programme-guide/part-b/key-action-2/partnerships-for-cooperation",
+   "stato": "Aperto"
+  },
+  {
+   "id": "B-0026",
+   "inserito": "2026-12-07",
+   "titolo": "Premio DEDALO 2027 – buone pratiche contro il fenomeno NEET",
+   "ente": "Fondazione Gi Group",
+   "fonte": "Fondazione",
+   "categoria": "Sociale",
+   "scadenza": "2027-02-28",
+   "vinaccia": "Da verificare: il premio è aperto a enti del Terzo settore, quindi la forma di Vinaccia dovrebbe andare bene (controllare la forma giuridica nel regolamento). Serve però un progetto per giovani NEET (che non studiano né lavorano) già concluso tra l'01/01/2022 e il 31/10/2026: dai documenti non risulta che Vinaccia ne abbia realizzati, anche se lo statuto prevede l'inserimento lavorativo (lett. p). È un premio, non un contributo a spese.",
+   "ammissibili": "Enti del Terzo settore con un progetto di contrasto al fenomeno NEET concluso tra l'01/01/2022 e il 31/10/2026, inserito o da inserire nella raccolta di buone pratiche \"Il filo di Arianna\". Forma giuridica: vedi bando.",
+   "destinatari": "Giovani NEET coinvolti nei progetti premiati. Criteri: innovatività, impatto sui giovani, replicabilità in altri contesti.",
+   "budget": "Primo premio 3.000 €, secondo e terzo 1.000 € ciascuno, più tre menzioni speciali. Nessun cofinanziamento. Premiazione a luglio 2027.",
+   "spese": "Non applicabile (premio a progetti già conclusi).",
+   "link": "https://fondazione.gigroup.it/dedalo/il-filo-di-arianna/premio-dedalo/",
    "stato": "Aperto"
   }
  ]
